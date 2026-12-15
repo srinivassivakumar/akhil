@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -319,7 +320,7 @@ def morning_check(path: Path | None = None) -> int:
     print("Opening Codex. You can type /exit immediately; its quota was checked automatically.")
     try:
         input("Press Enter to open Codex...")
-        subprocess.run(["codex"], cwd=path, check=False)
+        subprocess.run([shutil.which("codex") or "codex"], cwd=path, check=False)
     except EOFError:
         print("Morning check stopped: this terminal cannot accept input.")
         return 1

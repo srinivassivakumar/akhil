@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import queue
+import shutil
 import subprocess
 import threading
 import time
@@ -127,7 +128,7 @@ def codex_rate_limits(timeout: float = 12) -> dict[str, Any] | None:
         return _codex_quota_cache[1]
     try:
         process = subprocess.Popen(
-            ["codex", "app-server"],
+            [shutil.which("codex") or "codex", "app-server"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

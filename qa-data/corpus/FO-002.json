@@ -1,0 +1,29 @@
+{
+  "id": "FO-002",
+  "date": "2026-11-13",
+  "product": "FinOps",
+  "reporter": "Tester (Errors.docx)",
+  "category": "Guide vs screen",
+  "symptom": "Stage 3 of the onboarding guide cannot be followed: the client sees no 'Ask for changes' button because the stage 'opens later'; the Activity box only has Send",
+  "expect": [
+    "GUIDE_STEP_NOT_FOUND"
+  ],
+  "skill": "stack_react",
+  "status": "tester-reported-unreproduced",
+  "bad": {
+    "guide_steps": [
+      {
+        "expects": "Ask for changes button on Stage 3 (client)",
+        "found": false
+      }
+    ]
+  },
+  "good": {
+    "guide_steps": [
+      {
+        "expects": "Ask for changes button on Stage 3 (client)",
+        "found": true
+      }
+    ]
+  }
+}

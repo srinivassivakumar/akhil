@@ -21,7 +21,7 @@
   {"id": "F10", "title": "Assign-to list has people", "role": "hr", "screen": "Tasks",
    "steps": ["Open Create task", "Open Assign to"], "expect": ["the list shows the people the user may assign to"], "skills": ["control_sweep"], "bug": "GB-002"},
   {"id": "F11", "title": "Contract pop-ups show the right window", "role": "ceo", "screen": "Contracts",
-   "steps": ["Open a contract near expiry"], "expect": ["24, 6 and 1 hour pop-ups appear and each says its own window"], "skills": ["plausibility"], "bug": "GB-005"},
+   "steps": ["Open a contract near expiry"], "expect": ["every active expiry alert is on screen", "the pop-up heading shows the real time left", "the colour band matches the time left (under 24 hours, 6 hours, 1 hour)"], "skills": ["plausibility"], "bug": "GB-005"},
   {"id": "F12", "title": "View a PDF in My Files", "role": "finance", "screen": "My Files",
    "steps": ["Open a PDF"], "expect": ["the PDF opens in the viewer"], "skills": ["failure_and_retry"], "bug": "GB-006"},
   {"id": "F13", "title": "Admin settings destructive controls", "role": "admin", "screen": "Settings",

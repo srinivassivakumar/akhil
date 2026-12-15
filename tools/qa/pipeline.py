@@ -58,8 +58,22 @@ def evidence_text(snapshots: list[dict]) -> str:
     return "\n".join(lines) or "none"
 
 
+def merge_hierarchies(snapshots: list[dict]) -> dict | None:
+    """Combine the organisation chart seen by each role into one snapshot so the roles can be compared."""
+    nodes = {}
+    for snap in snapshots:
+        for role, items in (snap.get("hierarchy_views") or {}).get("nodes", {}).items():
+            nodes[snap.get("role") or role] = items
+    if len(nodes) < 2:
+        return None
+    return {"flow": "F05", "role": "all roles", "screen": "Hierarchy", "hierarchy_views": {"same_for_all": True, "nodes": nodes}, "_file": "(merged from each role's F05 snapshot)"}
+
+
 def check_snapshots(snapshots: list[dict]) -> list[dict]:
     records = []
+    merged = merge_hierarchies(snapshots)
+    if merged:
+        snapshots = snapshots + [merged]
     for snap in snapshots:
         for item in run_all(snap):
             records.append({
@@ -68,7 +82,22 @@ def check_snapshots(snapshots: list[dict]) -> list[dict]:
                 "title": f"{item.code}: {item.message}", "steps": [f"Open {snap.get('screen', 'the screen')} as {snap.get('role', 'the role')}"],
                 "expected": "no such problem", "actual": item.message, "evidence": snap.get("_file", ""),
             })
-    return records
+    return dedupe(records)
+
+
+def dedupe(records: list[dict]) -> list[dict]:
+    """One finding per kind and text, with the number of screens it was seen on (the sidebar repeats on every screen)."""
+    groups: dict[tuple, list[dict]] = {}
+    for item in records:
+        groups.setdefault((item["skill"], item["title"]), []).append(item)
+    merged = []
+    for index, items in enumerate(groups.values(), 1):
+        first = dict(items[0], id=f"C{index}")
+        if len(items) > 1:
+            where = sorted({f"{item['flow']}/{item['role']}" for item in items})
+            first["actual"] = f"{first['actual']} (seen {len(items)} times, on {', '.join(where[:6])}{' and more' if len(where) > 6 else ''})"
+        merged.append(first)
+    return merged
 
 
 def verdict_for(findings: list[dict], missing: list[str]) -> str:

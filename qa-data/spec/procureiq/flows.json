@@ -1,0 +1,17 @@
+[
+  {"id": "P01", "title": "Registration with a mistyped email", "role": "applicant", "screen": "Register",
+   "steps": ["Open registration", "Type an address that does not exist, for example ramu@gmail.com", "Submit"],
+   "expect": ["the page says the code could not be delivered or asks to check the address", "no bounce lands unseen in the owner's mailbox"], "skills": ["junk_input", "failure_and_retry"], "bug": "PQ-002"},
+  {"id": "P02", "title": "Admin disconnects the email sender", "role": "admin", "screen": "Users and access",
+   "steps": ["Open Users and access", "Click Email sender, Disconnect"],
+   "expect": ["Disconnect asks for confirmation", "another admin can reconnect it without the mailbox owner's Microsoft login"], "skills": ["control_sweep"], "bug": "PQ-003"},
+  {"id": "P03", "title": "Procurement audit import with the wrong file type", "role": "auditor", "screen": "Procurement Audit",
+   "steps": ["Open Procurement Audit", "Upload a ZIP where CSV or XLSX is expected"],
+   "expect": ["a message names the problem and the accepted types", "Start Audit stays disabled with a reason"], "skills": ["junk_input"], "bug": "PQ-005"},
+  {"id": "P04", "title": "Procurement audit totals use exact money", "role": "auditor", "screen": "Procurement Audit",
+   "steps": ["Import a file with amounts that add to a known total"],
+   "expect": ["the total equals the sum of the parts to the paisa", "no digits like 0.30000000000000004"], "skills": ["plausibility"], "bug": ""},
+  {"id": "P05", "title": "App download speed through the public address", "role": "auditor", "screen": "Download",
+   "steps": ["Download the app through the public link"],
+   "expect": ["the first byte arrives within 5 seconds and speed stays above 500 KB/s"], "skills": ["realistic_network"], "bug": "PQ-004"}
+]

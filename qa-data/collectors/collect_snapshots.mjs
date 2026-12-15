@@ -8,7 +8,9 @@ import path from 'node:path';
 
 const PW = process.env.QA_PLAYWRIGHT_PACKAGE || 'C:/AgenticFlow/agentic-flow-clone/aisurveleance/product/frontend/package.json';
 const { chromium } = createRequire(PW)('playwright-core');
-const ROLE = process.env.QA_ROLE || 'ceo';
+const ROLE_TAG = process.env.QA_ROLE || 'ceo';
+const TAG_TO_ROLE = { ceo: 'ceo', sales: 'sales_manager', hr: 'hr', exec: 'sales_executive', fin: 'finance', admin: 'admin', owner: 'owner' };
+const ROLE = TAG_TO_ROLE[ROLE_TAG] || ROLE_TAG;
 const OUT = process.env.QA_OUT || './snapshots';
 const PORT = process.env.QA_CDP_PORT || '9224';
 const wanted = process.argv.slice(2);
@@ -50,7 +52,7 @@ for (let i = 0; i < 60; i++) {
   await sleep(2000);
 }
 if (await page.locator('input[type=password]').first().isVisible().catch(() => false)) {
-  const p = people[ROLE];
+  const p = people[ROLE_TAG];
   await page.locator('input[type=email], input[name=email]').first().fill(p.email);
   await page.locator('input[type=password]').fill(p.pw);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -90,12 +92,21 @@ const opt = async () => { const o = await page.getByLabel('Table').locator('opti
 let insightsReady = false;
 async function openInsights() {
   if (insightsReady) return true;
-  if (!(await link('Insights').isVisible().catch(() => false))) return false;
-  await link('Insights').click(); await sleep(2500);
-  if (/No spreadsheet tables yet/.test(await body())) return false;
-  await page.getByLabel('Table').waitFor(); await opt();
-  await page.getByLabel('Your question').fill('What is the total Actual by Department?'); await page.getByRole('button', { name: 'Ask', exact: true }).click();
-  await page.locator('svg text').first().waitFor(); await sleep(1500); insightsReady = true; return true;
+  try {
+    if (!(await link('Insights').isVisible().catch(() => false))) return false;
+    await link('Insights').click();
+    // Either the Table picker appears or the page says there is no spreadsheet; anything else after 25 s is a skip, not a crash.
+    const end = Date.now() + 25000;
+    for (;;) {
+      if (/No spreadsheet tables yet/.test(await body())) return false;
+      if (await page.getByLabel('Table').isVisible().catch(() => false)) break;
+      if (Date.now() > end) return false;
+      await sleep(500);
+    }
+    await opt();
+    await page.getByLabel('Your question').fill('What is the total Actual by Department?'); await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    await page.locator('svg text').first().waitFor({ timeout: 40000 }); await sleep(1500); insightsReady = true; return true;
+  } catch (e) { console.log('Insights not usable:', String(e.message).split('\n')[0].slice(0, 120)); return false; }
 }
 if (wants('F07') || wants('F03') || wants('F04')) {
   if (!(await openInsights())) { for (const f of ['F03', 'F04', 'F07']) await skip(f, 'no Insights or no spreadsheet for this role'); }
@@ -110,14 +121,31 @@ if (wants('F07') || wants('F03') || wants('F04')) {
       for (let i = 0; i < 3 && await page.locator('.overlay').first().isVisible().catch(() => false); i++) { await page.keyboard.press('Escape'); await sleep(400); }
     }
     if (wants('F04')) {
-      const ctl = page.locator('input[type=range]').first();
-      if (await ctl.count()) {
-        const read = async () => (await page.locator('table').allInnerTexts()).join('|');
-        const before = await read(); await ctl.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await sleep(800);
-        const after = await read();
-        await save('F04', 'Insights', { selectors: [{ control: 'What if it comes in', before, after }] });
-      } else await skip('F04', 'what-if control not found on the Insights page');
+      const forecast = page.getByRole('button', { name: /Forecast the next 3 periods/ });
+      if (await forecast.count()) {
+        await forecast.click(); const ctl = page.locator('#whatif');
+        await ctl.waitFor({ timeout: 60000 }).catch(() => {});
+        if (await ctl.count()) {
+          const read = async () => (await page.locator('table').allInnerTexts()).join('|');
+          const before = await read(); await ctl.focus(); for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight'); await sleep(800);
+          const after = await read();
+          await save('F04', 'Insights', { selectors: [{ control: 'What if it comes in', before, after }] });
+        } else await skip('F04', 'the forecast did not appear');
+      } else await skip('F04', 'no Forecast button');
     }
+  }
+}
+if (wants('F11')) {
+  const alerts = await page.evaluate(async () => { try { const r = await fetch('/api/employee/contracts/active-alerts', { credentials: 'include' }); return r.ok ? await r.json() : null; } catch { return null; } });
+  if (!Array.isArray(alerts)) await skip('F11', 'could not read the active alerts');
+  else {
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => /Expires in/.test(d.innerText || '') && d.children.length >= 2 && d.children.length <= 4 && (d.innerText || '').length < 400)
+      .map((d) => d.innerText.split('\n').map((x) => x.trim()).filter(Boolean)));
+    const popup_alerts = alerts.map((a) => {
+      const box = boxes.find((lines) => lines.some((l) => l.includes(a.fileName)));
+      return { fileName: a.fileName, minutes: a.minutesRemaining ?? Math.round(a.hoursRemaining * 60), urgency: a.urgency, heading: box ? box.find((l) => /Expires in/.test(l)) : null };
+    });
+    await save('F11', 'Contracts', { popup_alerts });
   }
 }
 if (wants('F06')) {

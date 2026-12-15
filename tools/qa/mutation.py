@@ -71,6 +71,11 @@ MUTATIONS = [
     ("mixed digit grouping", _set(["text"], "Total 1,87,90,517 and 18,790,517"), "NUMBER_STYLE_MIXED"),
     ("refusal inconsistent", _set(["variants"], [{"question": "a", "refused": True}, {"question": "b", "facts": ["6"]}]), "REFUSAL_INCONSISTENT"),
     ("internal code", _set(["text"], "Priya Nair EMP002"), "TEXT_INTERNAL_CODE"),
+    ("guide step missing", _set(["guide_steps"], [{"expects": "Ask for changes", "found": False}]), "GUIDE_STEP_NOT_FOUND"),
+    ("future alarm refused", _set(["alarms"], [{"set_for": "2026-11-13T10:46", "now": "2026-11-13T05:30", "rejected_as_past": True}]), "ALARM_FUTURE_REJECTED"),
+    ("pop-up shows wrong time left", _set(["popup_alerts"], [{"fileName": "c.pdf", "minutes": 400, "urgency": "yellow", "heading": "Expires in 13 hours"}]), "POPUP_REMAINING_WRONG"),
+    ("pop-up has wrong colour band", _set(["popup_alerts"], [{"fileName": "c.pdf", "minutes": 300, "urgency": "yellow", "heading": "Expires in 5 hours"}]), "POPUP_BAND_WRONG"),
+    ("alert without pop-up", _set(["popup_alerts"], [{"fileName": "c.pdf", "minutes": 300, "urgency": "red", "heading": None}]), "POPUP_NOT_SHOWN"),
     ("log flood", _append(["server_logs"], {"source": "db", "line": "ERROR: duplicate key value", "count": 200}), "LOG_FLOOD"),
 ]
 

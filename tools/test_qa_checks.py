@@ -151,3 +151,34 @@ class AgentFoundChecksTests(unittest.TestCase):
         found = text_lint.check({"text": "EMP001 and EMP001 and EMP002 in GENBIDEMOCOMPAN_609646"})
         self.assertEqual(3, len([item for item in found if item.code == "TEXT_INTERNAL_CODE"]))
         self.assertEqual(set(), codes(text_lint.check({"text": "EMP001", "allow_words": ["EMP001"]})))
+
+
+class DocumentBugChecksTests(unittest.TestCase):
+    def test_guide_step_and_alarm(self):
+        self.assertIn("GUIDE_STEP_NOT_FOUND", codes(controls.check({"guide_steps": [{"expects": "x", "found": False}]})))
+        self.assertEqual(set(), codes(controls.check({"guide_steps": [{"expects": "x", "found": True}]})))
+        future_refused = {"alarms": [{"set_for": "2026-11-13T10:46", "now": "2026-11-13T05:30", "rejected_as_past": True}]}
+        self.assertIn("ALARM_FUTURE_REJECTED", codes(controls.check(future_refused)))
+        past_refused = {"alarms": [{"set_for": "2026-11-13T10:46", "now": "2026-11-13T11:22", "rejected_as_past": True}]}
+        self.assertEqual(set(), codes(controls.check(past_refused)))
+
+
+class PopupAlertTests(unittest.TestCase):
+    def test_heading_must_match_the_real_time_left(self):
+        good = {"popup_alerts": [{"fileName": "c.pdf", "minutes": 1020, "urgency": "yellow", "heading": "⚠️ Expires in 17 hours"}]}
+        self.assertEqual(set(), codes(controls.check(good)))
+        wrong = {"popup_alerts": [{"fileName": "c.pdf", "minutes": 1020, "urgency": "yellow", "heading": "Expires in 24 hours"}]}
+        self.assertIn("POPUP_REMAINING_WRONG", codes(controls.check(wrong)))
+
+    def test_band_and_presence(self):
+        self.assertIn("POPUP_BAND_WRONG", codes(controls.check({"popup_alerts": [{"minutes": 30, "urgency": "red", "heading": "Expires in 30 minutes"}]})))
+        self.assertIn("POPUP_NOT_SHOWN", codes(controls.check({"popup_alerts": [{"minutes": 30, "urgency": "critical", "heading": None}]})))
+        self.assertEqual(set(), codes(controls.check({"popup_alerts": [{"minutes": 200, "urgency": "red", "heading": "Expires in 3 hours 20 min"}]})))
+
+
+class SelfMarkTests(unittest.TestCase):
+    def test_the_you_marker_is_not_a_different_person(self):
+        views = {"same_for_all": True, "nodes": {"ceo": ["Priya Nair (you)", "Rahul Mehta"], "hr": ["Priya Nair", "Rahul Mehta (You)"]}}
+        self.assertEqual(set(), codes(invariants.check({"hierarchy_views": views})))
+        views["nodes"]["hr"] = ["Priya Nair", "Someone Else"]
+        self.assertIn("VIEWS_DIFFER", codes(invariants.check({"hierarchy_views": views})))

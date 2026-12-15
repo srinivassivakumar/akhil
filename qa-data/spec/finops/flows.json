@@ -1,0 +1,11 @@
+[
+  {"id": "FO01", "title": "Client onboarding Stage 3: ask for changes", "role": "client", "screen": "My onboarding",
+   "steps": ["Follow the tester guide to Stage 3 (Proposal and fees)", "Find the button the guide names"],
+   "expect": ["every button and field the guide names exists with the same words", "when a stage is not open yet, the guide says to wait"], "skills": ["guide_vs_screen"], "bug": "FO-002"},
+  {"id": "FO02", "title": "Set a reminder alarm for a later time", "role": "account_manager", "screen": "Onboarding task card",
+   "steps": ["Turn the reminder On", "Pick a date and time later than now", "Save alarm"],
+   "expect": ["a future time is accepted in the user's time zone", "a past time is refused with a message that shows the current time"], "skills": ["junk_input", "plausibility"], "bug": "FO-003"},
+  {"id": "FO03", "title": "Ticket with a due date before the created date", "role": "partner", "screen": "Tickets",
+   "steps": ["Create a ticket with a due date earlier than today"],
+   "expect": ["the form refuses with a clear message; no database error is logged"], "skills": ["junk_input"], "bug": "FO-001"}
+]

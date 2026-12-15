@@ -2,10 +2,20 @@
 
 from __future__ import annotations
 
+import re
+
 try:
     from ..model import Finding
 except ImportError:  # pragma: no cover
     from model import Finding
+
+
+_SELF_MARK = re.compile(r"\s*\((?:you|me|current user)\)\s*$", re.IGNORECASE)
+
+
+def clean_name(item) -> str:
+    """The screen marks the signed-in person, e.g. 'Priya Nair (you)'; that mark must not count as a different person."""
+    return _SELF_MARK.sub("", str(item)).strip()
 
 
 def check(snapshot: dict) -> list[Finding]:
@@ -28,7 +38,7 @@ def check(snapshot: dict) -> list[Finding]:
             found.append(Finding("FACTS_DIFFER", "the same question asked different ways gave different facts", where="; ".join(str(v.get("question", "")) for v in variants)))
     views = snapshot.get("hierarchy_views")
     if views and views.get("same_for_all"):
-        nodes = {role: frozenset(items) for role, items in views.get("nodes", {}).items()}
+        nodes = {role: frozenset(clean_name(item) for item in items) for role, items in views.get("nodes", {}).items()}
         if len(set(nodes.values())) > 1:
             reference = next(iter(nodes.values()))
             odd = sorted(role for role, items in nodes.items() if items != reference)

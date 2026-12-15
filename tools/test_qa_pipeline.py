@@ -283,5 +283,39 @@ class NightlyAndMutationTests(unittest.TestCase):
         self.assertEqual([], [item.name for item in results if not item.killed])
 
 
+class SpecFilesTests(unittest.TestCase):
+    def test_every_product_has_flows_and_a_config_and_flow_bugs_exist_in_the_corpus(self):
+        from qa.corpus import load_corpus
+        from qa.spec import load_product
+        ids = {bug["id"] for bug in load_corpus()}
+        for product in ("genbi", "procureiq", "finops"):
+            self.assertEqual(product, load_product(product)["name"])
+            flows = load_flows(product)
+            self.assertGreaterEqual(len(flows), 3)
+            self.assertEqual(len(flows), len({flow["id"] for flow in flows}))
+            for flow in flows:
+                self.assertTrue(not flow.get("bug") or flow["bug"] in ids, f"{product} {flow['id']} names an unknown bug")
+
+
+class CrossRoleTests(unittest.TestCase):
+    def test_hierarchies_from_separate_role_runs_are_compared(self):
+        def snap(role, nodes):
+            return {"flow": "F05", "role": role, "screen": "Hierarchy", "hierarchy_views": {"same_for_all": True, "nodes": {role: nodes}}}
+        same = pipeline.check_snapshots([snap("ceo", ["a", "b"]), snap("hr", ["b", "a"])])
+        self.assertEqual([], [item for item in same if item["skill"] == "VIEWS_DIFFER"])
+        different = pipeline.check_snapshots([snap("ceo", ["a", "b"]), snap("hr", ["a"])])
+        self.assertEqual(1, len([item for item in different if item["skill"] == "VIEWS_DIFFER"]))
+        self.assertIsNone(pipeline.merge_hierarchies([snap("ceo", ["a"])]))
+
+
+class DedupeTests(unittest.TestCase):
+    def test_repeated_findings_become_one_with_a_count(self):
+        def rec(flow, role):
+            return {"id": "x", "skill": "TEXT_INTERNAL_CODE", "title": "EMP001", "flow": flow, "role": role, "actual": "shown", "severity": "warn"}
+        merged = pipeline.dedupe([rec("F01", "ceo"), rec("F06", "hr"), rec("F05", "ceo")])
+        self.assertEqual(1, len(merged))
+        self.assertIn("seen 3 times", merged[0]["actual"])
+
+
 if __name__ == "__main__":
     unittest.main()

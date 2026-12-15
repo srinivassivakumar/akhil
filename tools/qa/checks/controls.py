@@ -10,6 +10,21 @@ except ImportError:  # pragma: no cover
 VAGUE_ERRORS = {"error", "failed", "failure", "something went wrong", "oops", "unknown error"}
 
 
+def remaining_texts(minutes: int) -> list[str]:
+    """How the pop-up heading writes the time left, for the minute and its neighbours (the page refreshes every 30 seconds)."""
+    texts = []
+    for m in range(max(minutes - 2, 0), minutes + 3):
+        if m <= 0:
+            texts.append("Expires in now")
+        elif m < 60:
+            texts.append(f"Expires in {m} minute{'' if m == 1 else 's'}")
+        else:
+            hours = m // 60
+            tail = f" {m % 60} min" if hours < 6 and m % 60 else ""
+            texts.append(f"Expires in {hours} hour{'' if hours == 1 else 's'}{tail}")
+    return texts
+
+
 def check(snapshot: dict) -> list[Finding]:
     found: list[Finding] = []
     for control in snapshot.get("controls", []):
@@ -47,6 +62,25 @@ def check(snapshot: dict) -> list[Finding]:
     for item in snapshot.get("file_open", []):
         if not item.get("opened"):
             found.append(Finding("FILE_NOT_OPENABLE", f"a {item.get('type')} file could not be opened", where=str(item.get("type", ""))))
+    for alert in snapshot.get("popup_alerts", []):
+        minutes, heading, name = alert.get("minutes"), alert.get("heading"), str(alert.get("fileName", "a contract"))
+        if heading is None:
+            found.append(Finding("POPUP_NOT_SHOWN", f"{name} has an active expiry alert but no pop-up is on screen", where=name))
+            continue
+        if minutes is None:
+            continue
+        if not any(candidate in str(heading) for candidate in remaining_texts(int(minutes))):
+            found.append(Finding("POPUP_REMAINING_WRONG", f"{name}: the pop-up says '{heading}' but about {minutes} minutes are left", where=name))
+        wanted = "critical" if minutes <= 60 else "red" if minutes < 360 else "yellow" if minutes < 1440 else None
+        if wanted and alert.get("urgency") != wanted:
+            found.append(Finding("POPUP_BAND_WRONG", f"{name}: {minutes} minutes left should be '{wanted}' but is '{alert.get('urgency')}'", where=name))
+    for step in snapshot.get("guide_steps", []):
+        if not step.get("found"):
+            found.append(Finding("GUIDE_STEP_NOT_FOUND", f"the guide says '{step.get('expects')}' but the screen does not show it", where=str(step.get("expects", ""))))
+    for alarm in snapshot.get("alarms", []):
+        set_for, now = str(alarm.get("set_for", "")), str(alarm.get("now", ""))
+        if alarm.get("rejected_as_past") and set_for > now:
+            found.append(Finding("ALARM_FUTURE_REJECTED", f"an alarm for {set_for} was refused as 'not in the future' at {now}", where=set_for))
     for item in snapshot.get("timing", []):
         if item.get("kbps") is not None and item["kbps"] < item.get("min_kbps", 0):
             found.append(Finding("SLOW", f"{item.get('name')} ran at {item['kbps']} KB/s (needs {item.get('min_kbps')})", where=str(item.get("name", ""))))

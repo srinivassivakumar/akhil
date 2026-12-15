@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -69,7 +70,7 @@ def available(agent: str) -> bool:
     try:
         if agent == "codex":
             check = subprocess.run(
-                ["codex", "login", "status"], cwd=ROOT, capture_output=True, text=True, timeout=15
+                [shutil.which("codex") or "codex", "login", "status"], cwd=ROOT, capture_output=True, text=True, timeout=15
             )
             return check.returncode == 0 and "logged in using chatgpt" in (check.stdout + check.stderr).lower()
         check = subprocess.run(
@@ -186,6 +187,7 @@ def run_agent(
     permission_mode: str | None = None,
 ) -> tuple[bool, str | None, int | None, str]:
     command = build_command(agent, session, images, attachments, cwd, extra_args, sandbox, permission_mode)
+    command[0] = shutil.which(command[0]) or command[0]  # Windows npm shims such as codex.cmd cannot be started by bare name
     final_message = ""
     new_session = session
     tokens: int | None = None

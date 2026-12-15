@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -59,7 +60,8 @@ def layer_for(finding: dict) -> str:
 
 def verify_with(command: str):
     def verify(worktree: Path) -> tuple[bool, str]:
-        done = subprocess.run(command, cwd=worktree, shell=True, capture_output=True, text=True, timeout=1800)
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")  # tick marks and accents must not crash a Windows pipe
+        done = subprocess.run(command, cwd=worktree, shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800, env=env)
         return done.returncode == 0, (done.stdout + done.stderr)[-600:]
     return verify
 
