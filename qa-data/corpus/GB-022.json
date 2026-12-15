@@ -1,0 +1,32 @@
+{
+  "id": "GB-022",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Found in logs",
+  "category": "Background job",
+  "symptom": "Testing database logged 557 duplicate-key errors in 3 days from a job claim insert (AutoRun_kind_key_key)",
+  "expect": [
+    "LOG_FLOOD",
+    "LOG_CONSTRAINT"
+  ],
+  "skill": "stack_data",
+  "status": "open-found-in-logs",
+  "bad": {
+    "server_logs": [
+      {
+        "source": "genbi-testing-db-1",
+        "line": "ERROR: duplicate key value violates unique constraint \"AutoRun_kind_key_key\"",
+        "count": 557
+      }
+    ]
+  },
+  "good": {
+    "server_logs": [
+      {
+        "source": "genbi-testing-db-1",
+        "line": "LOG: checkpoint complete",
+        "count": 20
+      }
+    ]
+  }
+}

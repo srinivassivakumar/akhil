@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 try:
-    from . import ai_answers, click_effect, console_network, controls, invariants, layout, plausibility, text_lint
+    from . import ai_answers, click_effect, console_network, controls, invariants, layout, plausibility, server_logs, text_lint
     from ..model import Finding
 except ImportError:  # pragma: no cover
-    import ai_answers, click_effect, console_network, controls, invariants, layout, plausibility, text_lint
+    import ai_answers, click_effect, console_network, controls, invariants, layout, plausibility, server_logs, text_lint
     from model import Finding
 
-ALL_CHECKS = (text_lint, plausibility, invariants, click_effect, console_network, layout, controls, ai_answers)
+ALL_CHECKS = (text_lint, plausibility, invariants, click_effect, console_network, layout, controls, ai_answers, server_logs)
 
 
 def run_all(snapshot: dict) -> list[Finding]:

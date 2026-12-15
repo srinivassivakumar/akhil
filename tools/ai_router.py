@@ -152,22 +152,26 @@ def build_command(
     images: list[str] | None = None,
     attachments: list[str] | None = None,
     cwd: Path = ROOT,
+    extra_args: list[str] | None = None,
+    sandbox: str | None = None,
+    permission_mode: str | None = None,
 ) -> list[str]:
+    """Build the CLI command. extra_args, sandbox and permission_mode are for QA roles; defaults are unchanged."""
     if agent == "codex":
         if session:
             command = ["codex", "exec", "resume", "--json", session]
         else:
-            command = ["codex", "exec", "--json", "--sandbox", "workspace-write"]
+            command = ["codex", "exec", "--json", "--sandbox", sandbox or "workspace-write"]
         for image in images or []:
             command += ["--image", image]
-        return command + ["-"]
-    command = ["claude", "--print", "--verbose", "--output-format", "stream-json", "--permission-mode", "auto"]
+        return command + list(extra_args or []) + ["-"]
+    command = ["claude", "--print", "--verbose", "--output-format", "stream-json", "--permission-mode", permission_mode or "auto"]
     extra_dirs = {str(Path(item).parent) for item in attachments or [] if not Path(item).is_relative_to(cwd)}
     for directory in sorted(extra_dirs):
         command += ["--add-dir", directory]
     if session:
         command += ["--resume", session]
-    return command
+    return command + list(extra_args or [])
 
 
 def run_agent(
@@ -177,8 +181,11 @@ def run_agent(
     cwd: Path = ROOT,
     images: list[str] | None = None,
     attachments: list[str] | None = None,
+    extra_args: list[str] | None = None,
+    sandbox: str | None = None,
+    permission_mode: str | None = None,
 ) -> tuple[bool, str | None, int | None, str]:
-    command = build_command(agent, session, images, attachments, cwd)
+    command = build_command(agent, session, images, attachments, cwd, extra_args, sandbox, permission_mode)
     final_message = ""
     new_session = session
     tokens: int | None = None

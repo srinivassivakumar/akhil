@@ -212,10 +212,16 @@ def cooling_down(state: dict, agent: str) -> bool:
         return False
 
 
-def select_agent(state: dict, ready: list[str]) -> str:
+def select_agent(state: dict, ready: list[str], avoid: list[str] | None = None, prefer: str | None = None) -> str:
+    """Pick an account by quota. QA roles may avoid accounts (a different model than the tester) or prefer one."""
     usable = [agent for agent in ready if not cooling_down(state, agent)]
     if not usable:
         raise RuntimeError("No signed-in account is currently available.")
+    if avoid:
+        others = [agent for agent in usable if agent not in avoid]
+        usable = others or usable
+    if prefer in usable:
+        return prefer
     quotas = {
         "codex": usage_sources.codex_used_percent(usage_sources.codex_rate_limits()) if "codex" in usable else None,
         "claudeA": usage_sources.claude_rate_limit("claudeA") if "claudeA" in usable else None,

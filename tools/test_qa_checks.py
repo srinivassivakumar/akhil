@@ -109,3 +109,27 @@ class RunAllTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ServerLogTests(unittest.TestCase):
+    def test_flood_constraint_missing_table_and_job_failure(self):
+        from qa.checks import server_logs
+        logs = [
+            {"source": "db", "line": 'ERROR: duplicate key value violates unique constraint "k"', "count": 100},
+            {"source": "db", "line": 'ERROR: relation "OtpCode" does not exist', "count": 1},
+            {"source": "api", "line": "ERROR [TaskAlerts] Invalid prisma call", "count": 1},
+            {"source": "api", "line": "Unhandled promise rejection: boom", "count": 1},
+        ]
+        found = codes(server_logs.check({"server_logs": logs}))
+        self.assertEqual({"LOG_FLOOD", "LOG_CONSTRAINT", "LOG_MISSING_RELATION", "LOG_JOB_ERROR", "LOG_UNHANDLED"}, found)
+
+    def test_quiet_logs_and_allowed_lines_pass(self):
+        from qa.checks import server_logs
+        self.assertEqual(set(), codes(server_logs.check({"server_logs": [{"source": "db", "line": "LOG: checkpoint complete", "count": 500}]})))
+        allowed = {"server_logs": [{"source": "db", "line": 'ERROR: duplicate key "k"', "count": 100}], "allow_logs": ["duplicate key"]}
+        self.assertEqual(set(), codes(server_logs.check(allowed)))
+
+    def test_summarize_groups_and_hides_secrets(self):
+        from qa.checks import server_logs
+        rows = server_logs.summarize(["error id 12 token=abc123", "error id 99 token=zzz", "other"])
+        self.assertEqual({"line": "error id N token=<hidden>", "count": 2}, rows[0])

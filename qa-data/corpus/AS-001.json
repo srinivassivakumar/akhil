@@ -1,0 +1,26 @@
+{
+  "id": "AS-001",
+  "date": "2026-12-15",
+  "product": "AI Surveillance",
+  "reporter": "Found in logs",
+  "category": "Background job",
+  "symptom": "Testing database logged 10,471 duplicate-key errors in 3 days: the alert job re-inserts alerts that already exist",
+  "expect": [
+    "LOG_FLOOD",
+    "LOG_CONSTRAINT"
+  ],
+  "skill": "stack_data",
+  "status": "open-found-in-logs",
+  "bad": {
+    "server_logs": [
+      {
+        "source": "aisurv-testing-db-1",
+        "line": "ERROR: duplicate key value violates unique constraint \"TaskAlert_taskId_kind_dueAt_recipientUserId_key\"",
+        "count": 10471
+      }
+    ]
+  },
+  "good": {
+    "server_logs": []
+  }
+}

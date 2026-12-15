@@ -1,0 +1,25 @@
+{
+  "id": "GB-024",
+  "date": "2026-12-14",
+  "product": "GenBi",
+  "reporter": "Found in logs",
+  "category": "Data",
+  "symptom": "A query used a table that does not exist (OtpCode) on the production database",
+  "expect": [
+    "LOG_MISSING_RELATION"
+  ],
+  "skill": "stack_data",
+  "status": "open-found-in-logs",
+  "bad": {
+    "server_logs": [
+      {
+        "source": "genbi-prod-db-1",
+        "line": "ERROR: relation \"OtpCode\" does not exist",
+        "count": 1
+      }
+    ]
+  },
+  "good": {
+    "server_logs": []
+  }
+}
