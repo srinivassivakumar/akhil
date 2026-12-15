@@ -9,7 +9,7 @@
     "LOG_CONSTRAINT"
   ],
   "skill": "stack_node_api",
-  "status": "open-found-in-logs",
+  "status": "fixed-in-demo-room-20261215: the recurring-ticket worker now moves a passed due date to today (5 missing tickets created, 0 constraint errors, rerun creates 0)",
   "bad": {
     "server_logs": [
       {

@@ -10,7 +10,7 @@
     "LOG_CONSTRAINT"
   ],
   "skill": "stack_data",
-  "status": "open-found-in-logs",
+  "status": "fixed-in-testing-room-20261215: alert job skips already-sent alerts up front (old code logged 26 duplicate-key errors in 10 minutes)",
   "bad": {
     "server_logs": [
       {

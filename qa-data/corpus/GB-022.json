@@ -10,7 +10,7 @@
     "LOG_CONSTRAINT"
   ],
   "skill": "stack_data",
-  "status": "open-found-in-logs",
+  "status": "fixed-in-testing-room-20261215: onceOnly claims with createMany skipDuplicates; recheck with akhil qa genbi --logs",
   "bad": {
     "server_logs": [
       {
