@@ -1,0 +1,29 @@
+{
+  "id": "GB-006",
+  "date": "2026-11-19",
+  "product": "GenBi",
+  "reporter": "Tester (report 2)",
+  "category": "File handling",
+  "symptom": "PDF files cannot be viewed in My Files",
+  "expect": [
+    "FILE_NOT_OPENABLE"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "file_open": [
+      {
+        "type": "pdf",
+        "opened": false
+      }
+    ]
+  },
+  "good": {
+    "file_open": [
+      {
+        "type": "pdf",
+        "opened": true
+      }
+    ]
+  }
+}

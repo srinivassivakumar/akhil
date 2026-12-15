@@ -1,0 +1,33 @@
+{
+  "id": "GB-007",
+  "date": "2026-12-02",
+  "product": "GenBi",
+  "reporter": "Tester",
+  "category": "Input validation",
+  "symptom": "Role and department accept junk such as 'abc'",
+  "expect": [
+    "JUNK_ACCEPTED"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "inputs": [
+      {
+        "field": "Role",
+        "value": "abc",
+        "accepted": true,
+        "should_reject": true
+      }
+    ]
+  },
+  "good": {
+    "inputs": [
+      {
+        "field": "Role",
+        "value": "abc",
+        "accepted": false,
+        "should_reject": true
+      }
+    ]
+  }
+}

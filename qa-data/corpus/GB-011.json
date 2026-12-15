@@ -1,0 +1,49 @@
+{
+  "id": "GB-011",
+  "date": "2026-12-14",
+  "product": "GenBi",
+  "reporter": "Demo giver",
+  "category": "Inconsistent output",
+  "symptom": "View Hierarchy differs for each employee",
+  "expect": [
+    "VIEWS_DIFFER"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "hierarchy_views": {
+      "same_for_all": true,
+      "nodes": {
+        "ceo": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "sales": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  },
+  "good": {
+    "hierarchy_views": {
+      "same_for_all": true,
+      "nodes": {
+        "ceo": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "sales": [
+          "d",
+          "c",
+          "b",
+          "a"
+        ]
+      }
+    }
+  }
+}

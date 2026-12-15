@@ -1,0 +1,41 @@
+{
+  "id": "GB-003",
+  "date": "2026-11-16",
+  "product": "GenBi",
+  "reporter": "Tester Satyaveni",
+  "category": "AI grounding",
+  "symptom": "AI makes up answers and cites a file that does not exist",
+  "expect": [
+    "CITATION_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "answers": [
+      {
+        "question": "what does Priya's contract say",
+        "text": "It says 30 days.",
+        "citations": [
+          {
+            "file": "priya_contract_v9.pdf",
+            "exists": false
+          }
+        ]
+      }
+    ]
+  },
+  "good": {
+    "answers": [
+      {
+        "question": "what does Priya's contract say",
+        "text": "It says 30 days.",
+        "citations": [
+          {
+            "file": "priya_contract.pdf",
+            "exists": true
+          }
+        ]
+      }
+    ]
+  }
+}

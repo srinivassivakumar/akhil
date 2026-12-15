@@ -18,6 +18,10 @@ The first prompt each day checks Codex usage and opens Codex, Claude A, and Clau
 
 Type `history` to reopen the recent-project picker, `/usage` to inspect readings, `+` to attach a file, `/paste` for a multiline request, and `exit` to return to the normal terminal. See [the full guide](docs/AKHIL.md).
 
+## QA: checking screens the way the human tester did
+
+`akhil qa genbi --recall` (or `/qa genbi --recall` inside AKHIL) replays 26 saved snapshots of bugs a human tester or demo giver found and prints how many the checks catch. `akhil qa --list` shows the bug corpus, and `akhil qa --check screen.json` runs every check on one screen snapshot. The checks are plain code (no AI call): unreadable text, impossible dates and numbers, counts that do not match their lists, clicks that do nothing, misaligned or overlapping elements, destructive buttons with no confirmation, junk accepted by forms, console and network errors, and AI answers missing required facts or citing missing files. This replays saved snapshots; it does not yet drive the real apps. Data lives in `qa-data/` (`corpus/`, `products/`, `escapes.md`), code in `tools/qa/`, and the web-stack guidance for the tester and fixer in `tools/qa/skills/`.
+
 ## Data
 
 AKHIL stores its state in `~/.akhil/state.json`. Codex and Claude keep their own session histories and account data in their normal profile folders. The repository contains only the application code, tests, and documentation; do not commit those local profile or state folders.

@@ -1,0 +1,34 @@
+{
+  "id": "PQ-003",
+  "date": "2026-11-01",
+  "product": "ProcureIQ",
+  "reporter": "Tester",
+  "category": "Destructive control",
+  "symptom": "One click on Email sender Disconnect stops all email; only the owner can reconnect",
+  "expect": [
+    "DESTRUCTIVE_NO_CONFIRM",
+    "NOT_RECOVERABLE"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-or-known",
+  "bad": {
+    "controls": [
+      {
+        "name": "Email sender Disconnect",
+        "destructive": true,
+        "confirmation": false,
+        "recoverable_by_non_owner": false
+      }
+    ]
+  },
+  "good": {
+    "controls": [
+      {
+        "name": "Email sender Disconnect",
+        "destructive": true,
+        "confirmation": true,
+        "recoverable_by_non_owner": true
+      }
+    ]
+  }
+}

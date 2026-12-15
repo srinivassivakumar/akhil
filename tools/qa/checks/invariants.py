@@ -1,0 +1,33 @@
+"""Facts that must agree with each other, with no written expected answer needed."""
+
+from __future__ import annotations
+
+try:
+    from ..model import Finding
+except ImportError:  # pragma: no cover
+    from model import Finding
+
+
+def check(snapshot: dict) -> list[Finding]:
+    found: list[Finding] = []
+    for answer in snapshot.get("answers", []):
+        count, names = answer.get("count"), answer.get("names")
+        if count is not None and names is not None and len(names) != count:
+            found.append(Finding(
+                "COUNT_NAMES_MISMATCH",
+                f"answer gives a count of {count} but lists {len(names)} names",
+                where=str(answer.get("question", "")),
+            ))
+    variants = snapshot.get("variants", [])
+    if len(variants) > 1:
+        sets = [frozenset(item.get("facts", [])) for item in variants]
+        if len(set(sets)) > 1:
+            found.append(Finding("FACTS_DIFFER", "the same question asked different ways gave different facts", where="; ".join(str(v.get("question", "")) for v in variants)))
+    views = snapshot.get("hierarchy_views")
+    if views and views.get("same_for_all"):
+        nodes = {role: frozenset(items) for role, items in views.get("nodes", {}).items()}
+        if len(set(nodes.values())) > 1:
+            reference = next(iter(nodes.values()))
+            odd = sorted(role for role, items in nodes.items() if items != reference)
+            found.append(Finding("VIEWS_DIFFER", f"roles see different people: {', '.join(odd)} differ from the first role", where="hierarchy"))
+    return found

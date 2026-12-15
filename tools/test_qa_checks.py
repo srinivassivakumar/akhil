@@ -1,0 +1,111 @@
+import unittest
+
+try:
+    from qa.checks import run_all
+    from qa.checks import click_effect, controls, invariants, layout, plausibility, text_lint
+except ImportError:  # Imported as tools.test_qa_checks.
+    from .qa.checks import run_all
+    from .qa.checks import click_effect, controls, invariants, layout, plausibility, text_lint
+
+
+def codes(findings):
+    return {item.code for item in findings}
+
+
+class TextLintTests(unittest.TestCase):
+    def test_bare_unit_letters_are_flagged_but_words_are_not(self):
+        self.assertIn("TEXT_BARE_UNIT", codes(text_lint.check({"labels": ["86.5T", "1.73L"]})))
+        self.assertNotIn("TEXT_BARE_UNIT", codes(text_lint.check({"labels": ["86.5 Thousands", "1.73 Lakhs", "5 Crores"]})))
+
+    def test_joined_words_allow_product_names(self):
+        self.assertIn("TEXT_JOINED_WORDS", codes(text_lint.check({"text": "Asha RaoCEO"})))
+        self.assertEqual(set(), codes(text_lint.check({"text": "GenBI and ProcureIQ and PostgreSQL"})))
+        self.assertEqual(set(), codes(text_lint.check({"text": "RaoCEO", "allow_words": ["RaoCEO"]})))
+
+    def test_placeholder_text(self):
+        self.assertIn("TEXT_PLACEHOLDER", codes(text_lint.check({"text": "Total: undefined"})))
+        self.assertIn("TEXT_PLACEHOLDER", codes(text_lint.check({"text": "Hello [object Object]"})))
+        self.assertEqual(set(), codes(text_lint.check({"text": "Nullable columns are allowed"})))
+
+
+class PlausibilityTests(unittest.TestCase):
+    def test_dates(self):
+        self.assertIn("TEXT_IMPOSSIBLE_DATE", codes(plausibility.check({"text": "07-07-202778"})))
+        self.assertIn("TEXT_IMPOSSIBLE_DATE", codes(plausibility.check({"text": "45/45/2026"})))
+        self.assertEqual(set(), codes(plausibility.check({"text": "12-12-2026 08:15 and 31/01/26 and version 1.2.3"})))
+
+    def test_ranges_and_error_claims(self):
+        found = codes(plausibility.check({"text": "range 3,46,000 to 3,46,000. Typical error about 0."}))
+        self.assertEqual({"RANGE_IDENTICAL", "ERROR_ABOUT_ZERO"}, found)
+        self.assertEqual(set(), codes(plausibility.check({"text": "range 3,10,000 to 3,80,000. Typical error about 0.5%."})))
+
+    def test_sums_and_dates(self):
+        self.assertIn("SUM_MISMATCH", codes(plausibility.check({"tables": [{"parts": [1, 2, 3], "total": 7}]})))
+        self.assertEqual(set(), codes(plausibility.check({"tables": [{"parts": [1, 2, 3], "total": 6}]})))
+        self.assertIn("DATE_MISMATCH", codes(plausibility.check({"dates": [{"label": "x", "shown": "a", "expected": "b"}]})))
+
+
+class InvariantTests(unittest.TestCase):
+    def test_count_must_match_names(self):
+        self.assertIn("COUNT_NAMES_MISMATCH", codes(invariants.check({"answers": [{"count": 6, "names": []}]})))
+        self.assertEqual(set(), codes(invariants.check({"answers": [{"count": 2, "names": ["a", "b"]}]})))
+        self.assertEqual(set(), codes(invariants.check({"answers": [{"text": "no count given"}]})))
+
+    def test_roles_must_agree_when_required(self):
+        views = {"same_for_all": True, "nodes": {"ceo": ["a", "b"], "hr": ["a"]}}
+        self.assertIn("VIEWS_DIFFER", codes(invariants.check({"hierarchy_views": views})))
+        views["same_for_all"] = False
+        self.assertEqual(set(), codes(invariants.check({"hierarchy_views": views})))
+
+    def test_question_variants_must_agree(self):
+        same = {"variants": [{"facts": ["a", "b"]}, {"facts": ["b", "a"]}]}
+        different = {"variants": [{"facts": ["a", "b"]}, {"facts": ["a"]}]}
+        self.assertEqual(set(), codes(invariants.check(same)))
+        self.assertIn("FACTS_DIFFER", codes(invariants.check(different)))
+
+
+class ClickAndLayoutTests(unittest.TestCase):
+    def test_click_needs_an_effect(self):
+        self.assertIn("CLICK_NO_EFFECT", codes(click_effect.check({"clicks": [{"target": "bar"}]})))
+        self.assertEqual(set(), codes(click_effect.check({"clicks": [{"target": "bar", "requests": 1}]})))
+
+    def test_alignment_and_overlap(self):
+        off = {"align_groups": [{"label": "row", "elements": [{"y": 0, "h": 40}, {"y": -30, "h": 40}]}]}
+        self.assertIn("ALIGN_OFF", codes(layout.check(off)))
+        ok = {"align_groups": [{"label": "row", "elements": [{"y": 0, "h": 40}, {"y": 3, "h": 37}]}]}
+        self.assertEqual(set(), codes(layout.check(ok)))
+        boxes = [{"name": "a", "x": 0, "y": 0, "w": 100, "h": 20, "kind": "text"}, {"name": "b", "x": 50, "y": 0, "w": 100, "h": 20, "kind": "text"}]
+        self.assertIn("OVERLAP", codes(layout.check({"elements": boxes})))
+        boxes[1]["layer"] = True
+        self.assertEqual(set(), codes(layout.check({"elements": boxes})))
+
+    def test_blank_screen_only_when_content_is_expected(self):
+        self.assertIn("BLANK_SCREEN", codes(layout.check({"expect_content": True, "text": " "})))
+        self.assertEqual(set(), codes(layout.check({"text": ""})))
+
+
+class ControlTests(unittest.TestCase):
+    def test_destructive_control_needs_confirmation_and_recovery(self):
+        risky = {"controls": [{"name": "Disconnect", "destructive": True, "confirmation": False, "recoverable_by_non_owner": False}]}
+        self.assertEqual({"DESTRUCTIVE_NO_CONFIRM", "NOT_RECOVERABLE"}, codes(controls.check(risky)))
+
+    def test_vague_errors(self):
+        self.assertIn("ERROR_UNHELPFUL", codes(controls.check({"alerts": ["Error."]})))
+        self.assertEqual(set(), codes(controls.check({"alerts": ["That file type is not supported."]})))
+
+    def test_popup_windows(self):
+        self.assertIn("POPUP_TEXT_MISMATCH", codes(controls.check({"popups": [{"window_hours": 6, "text": "Expiring in 24 hours"}]})))
+        self.assertIn("POPUP_MISSING", codes(controls.check({"popups_expected": [24, 6], "popups_shown": [6]})))
+
+
+class RunAllTests(unittest.TestCase):
+    def test_empty_snapshot_has_no_findings(self):
+        self.assertEqual([], run_all({}))
+
+    def test_network_5xx_is_an_error_and_4xx_a_warning(self):
+        found = run_all({"network": [{"url": "/a", "status": 500}, {"url": "/b", "status": 404}, {"url": "/c", "status": 400, "expected": True}]})
+        self.assertEqual({"/a": "error", "/b": "warn"}, {item.where: item.severity for item in found})
+
+
+if __name__ == "__main__":
+    unittest.main()

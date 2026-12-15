@@ -1,0 +1,33 @@
+{
+  "id": "GB-009",
+  "date": "2026-12-14",
+  "product": "GenBi",
+  "reporter": "Demo giver",
+  "category": "Missing interaction",
+  "symptom": "Clicking a chart bar does nothing (should show 11 rows, 42,90,000)",
+  "expect": [
+    "CLICK_NO_EFFECT"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-or-known",
+  "bad": {
+    "clicks": [
+      {
+        "target": "chart bar 1",
+        "dom_changed": false,
+        "requests": 0,
+        "navigated": false,
+        "text_changed": false
+      }
+    ]
+  },
+  "good": {
+    "clicks": [
+      {
+        "target": "chart bar 1",
+        "dom_changed": true,
+        "requests": 1
+      }
+    ]
+  }
+}

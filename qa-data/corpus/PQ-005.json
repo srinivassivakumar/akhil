@@ -1,0 +1,23 @@
+{
+  "id": "PQ-005",
+  "date": "2026-11-06",
+  "product": "ProcureIQ",
+  "reporter": "Tester",
+  "category": "Error message quality",
+  "symptom": "Procurement Audit page shows only 'error'",
+  "expect": [
+    "ERROR_UNHELPFUL"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-or-known",
+  "bad": {
+    "alerts": [
+      "error"
+    ]
+  },
+  "good": {
+    "alerts": [
+      "This file type is not supported. Upload a CSV or XLSX file."
+    ]
+  }
+}

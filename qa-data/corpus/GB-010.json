@@ -1,0 +1,31 @@
+{
+  "id": "GB-010",
+  "date": "2026-12-14",
+  "product": "GenBi",
+  "reporter": "Demo giver",
+  "category": "Stale state",
+  "symptom": "'What if it comes in' leaves the forecast table unchanged",
+  "expect": [
+    "SELECTOR_STALE"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-or-known",
+  "bad": {
+    "selectors": [
+      {
+        "control": "What if it comes in",
+        "before": "Total 3,46,000",
+        "after": "Total 3,46,000"
+      }
+    ]
+  },
+  "good": {
+    "selectors": [
+      {
+        "control": "What if it comes in",
+        "before": "Total 3,46,000",
+        "after": "Total 3,11,400"
+      }
+    ]
+  }
+}

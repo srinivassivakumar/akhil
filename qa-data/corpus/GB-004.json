@@ -1,0 +1,23 @@
+{
+  "id": "GB-004",
+  "date": "2026-11-19",
+  "product": "GenBi",
+  "reporter": "Tester (report 2)",
+  "category": "Startup",
+  "symptom": "Employee app closes or shows a blank white screen",
+  "expect": [
+    "BLANK_SCREEN"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-or-known",
+  "bad": {
+    "screen": "Employee app",
+    "expect_content": true,
+    "text": ""
+  },
+  "good": {
+    "screen": "Employee app",
+    "expect_content": true,
+    "text": "My files\nTasks\nAI Assistant"
+  }
+}

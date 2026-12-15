@@ -399,6 +399,13 @@ def main() -> int:
                 else:
                     print("That project folder does not exist.")
                 continue
+            if lower == "/qa" or lower.startswith("/qa "):
+                try:
+                    from .qa import cli as qa_cli
+                except ImportError:
+                    from qa import cli as qa_cli
+                qa_cli.main(line[3:].split())
+                continue
             if lower == "+" or lower.startswith("+ "):
                 item = choose_attachment() if lower == "+" else Path(line[2:].strip().strip('"')).expanduser().resolve()
                 if item and item.is_file():
@@ -444,8 +451,14 @@ if __name__ == "__main__":
                     state["morning_check_date"] = check_day()
                     save_state(state)
                 raise SystemExit(result)
+        if len(sys.argv) >= 2 and sys.argv[1].lower() == "qa":
+            try:
+                from .qa import cli as qa_cli
+            except ImportError:
+                from qa import cli as qa_cli
+            raise SystemExit(qa_cli.main(sys.argv[2:]))
         if len(sys.argv) > 1:
-            print("Usage: akhil [morning]", file=sys.stderr)
+            print("Usage: akhil [morning | qa PRODUCT --recall]", file=sys.stderr)
             raise SystemExit(2)
         with single_instance():
             raise SystemExit(main())

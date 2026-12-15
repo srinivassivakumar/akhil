@@ -1,0 +1,33 @@
+{
+  "id": "GB-021",
+  "date": "2026-12-01",
+  "product": "GenBi",
+  "reporter": "Tester",
+  "category": "Link lifecycle",
+  "symptom": "One-time Admin download link fails and cannot be retried after a cancel",
+  "expect": [
+    "RETRY_DEAD"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-or-known",
+  "bad": {
+    "links": [
+      {
+        "name": "Admin download",
+        "one_time": true,
+        "cancelled": true,
+        "retry_works": false
+      }
+    ]
+  },
+  "good": {
+    "links": [
+      {
+        "name": "Admin download",
+        "one_time": true,
+        "cancelled": true,
+        "retry_works": true
+      }
+    ]
+  }
+}

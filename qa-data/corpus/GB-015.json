@@ -1,0 +1,27 @@
+{
+  "id": "GB-015",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Owner (from chart)",
+  "category": "Plausibility",
+  "symptom": "Chart axis shows 86.5T and 1.73L; T can be read as Trillion",
+  "expect": [
+    "TEXT_BARE_UNIT"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-or-known",
+  "bad": {
+    "labels": [
+      "1.73L",
+      "86.5T",
+      "0"
+    ]
+  },
+  "good": {
+    "labels": [
+      "1.73 Lakhs",
+      "86.5 Thousands",
+      "0"
+    ]
+  }
+}

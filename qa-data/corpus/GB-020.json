@@ -1,0 +1,31 @@
+{
+  "id": "GB-020",
+  "date": "2026-12-08",
+  "product": "GenBi",
+  "reporter": "Found by us",
+  "category": "Data",
+  "symptom": "Licence valid-till shows one day late (UTC date shown in IST)",
+  "expect": [
+    "DATE_MISMATCH"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-or-known",
+  "bad": {
+    "dates": [
+      {
+        "label": "Licence valid till",
+        "shown": "2026-12-31",
+        "expected": "2027-01-01"
+      }
+    ]
+  },
+  "good": {
+    "dates": [
+      {
+        "label": "Licence valid till",
+        "shown": "2027-01-01",
+        "expected": "2027-01-01"
+      }
+    ]
+  }
+}
