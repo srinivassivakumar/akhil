@@ -1,0 +1,31 @@
+{
+  "id": "PQ-002",
+  "date": "2026-10-31",
+  "product": "ProcureIQ",
+  "reporter": "Tester",
+  "category": "Input validation / feedback",
+  "symptom": "Code sent to a mistyped address bounces and the user is not told",
+  "expect": [
+    "SILENT_BOUNCE"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "email_sends": [
+      {
+        "to": "ramu@gmail.com",
+        "bounced": true,
+        "user_told": false
+      }
+    ]
+  },
+  "good": {
+    "email_sends": [
+      {
+        "to": "ramu@gmail.com",
+        "bounced": true,
+        "user_told": true
+      }
+    ]
+  }
+}

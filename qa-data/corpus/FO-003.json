@@ -1,0 +1,31 @@
+{
+  "id": "FO-003",
+  "date": "2026-11-13",
+  "product": "FinOps",
+  "reporter": "Tester (error_2.docx)",
+  "category": "Date/time logic",
+  "symptom": "Setting a reminder alarm shows 'Pick a time in the future for the alarm' although the tester says the time is in the future (UNCONFIRMED: the time may have been past, or 'now' may be compared in another time zone)",
+  "expect": [
+    "ALARM_FUTURE_REJECTED"
+  ],
+  "skill": "stack_data",
+  "status": "tester-reported-unreproduced",
+  "bad": {
+    "alarms": [
+      {
+        "set_for": "2026-11-13T10:46",
+        "now": "2026-11-13T05:30",
+        "rejected_as_past": true
+      }
+    ]
+  },
+  "good": {
+    "alarms": [
+      {
+        "set_for": "2026-11-13T10:46",
+        "now": "2026-11-13T11:22",
+        "rejected_as_past": true
+      }
+    ]
+  }
+}

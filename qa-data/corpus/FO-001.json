@@ -1,0 +1,25 @@
+{
+  "id": "FO-001",
+  "date": "2026-12-15",
+  "product": "FinOps",
+  "reporter": "Found in logs",
+  "category": "Input validation",
+  "symptom": "Tickets can be created with a due date before the created date; the database refuses it 40 times in 3 days",
+  "expect": [
+    "LOG_CONSTRAINT"
+  ],
+  "skill": "stack_node_api",
+  "status": "open-found-in-logs",
+  "bad": {
+    "server_logs": [
+      {
+        "source": "finops-demo-postgres-1",
+        "line": "ERROR: new row for relation \"tickets\" violates check constraint \"tickets_due_after_created\"",
+        "count": 40
+      }
+    ]
+  },
+  "good": {
+    "server_logs": []
+  }
+}

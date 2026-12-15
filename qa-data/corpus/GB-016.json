@@ -1,0 +1,20 @@
+{
+  "id": "GB-016",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Tester",
+  "category": "Plausibility",
+  "symptom": "Forecast shows a range with equal ends and 'typical error about 0'",
+  "expect": [
+    "RANGE_IDENTICAL",
+    "ERROR_ABOUT_ZERO"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "text": "Likely range 3,46,000 to 3,46,000. Typical error about 0."
+  },
+  "good": {
+    "text": "Likely range 3,10,000 to 3,80,000. Typical error about 8%."
+  }
+}

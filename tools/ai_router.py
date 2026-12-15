@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -69,7 +70,7 @@ def available(agent: str) -> bool:
     try:
         if agent == "codex":
             check = subprocess.run(
-                ["codex", "login", "status"], cwd=ROOT, capture_output=True, text=True, timeout=15
+                [shutil.which("codex") or "codex", "login", "status"], cwd=ROOT, capture_output=True, text=True, timeout=15
             )
             return check.returncode == 0 and "logged in using chatgpt" in (check.stdout + check.stderr).lower()
         check = subprocess.run(
@@ -152,22 +153,26 @@ def build_command(
     images: list[str] | None = None,
     attachments: list[str] | None = None,
     cwd: Path = ROOT,
+    extra_args: list[str] | None = None,
+    sandbox: str | None = None,
+    permission_mode: str | None = None,
 ) -> list[str]:
+    """Build the CLI command. extra_args, sandbox and permission_mode are for QA roles; defaults are unchanged."""
     if agent == "codex":
         if session:
             command = ["codex", "exec", "resume", "--json", session]
         else:
-            command = ["codex", "exec", "--json", "--sandbox", "workspace-write"]
+            command = ["codex", "exec", "--json", "--sandbox", sandbox or "workspace-write"]
         for image in images or []:
             command += ["--image", image]
-        return command + ["-"]
-    command = ["claude", "--print", "--verbose", "--output-format", "stream-json", "--permission-mode", "auto"]
+        return command + list(extra_args or []) + ["-"]
+    command = ["claude", "--print", "--verbose", "--output-format", "stream-json", "--permission-mode", permission_mode or "auto"]
     extra_dirs = {str(Path(item).parent) for item in attachments or [] if not Path(item).is_relative_to(cwd)}
     for directory in sorted(extra_dirs):
         command += ["--add-dir", directory]
     if session:
         command += ["--resume", session]
-    return command
+    return command + list(extra_args or [])
 
 
 def run_agent(
@@ -177,8 +182,12 @@ def run_agent(
     cwd: Path = ROOT,
     images: list[str] | None = None,
     attachments: list[str] | None = None,
+    extra_args: list[str] | None = None,
+    sandbox: str | None = None,
+    permission_mode: str | None = None,
 ) -> tuple[bool, str | None, int | None, str]:
-    command = build_command(agent, session, images, attachments, cwd)
+    command = build_command(agent, session, images, attachments, cwd, extra_args, sandbox, permission_mode)
+    command[0] = shutil.which(command[0]) or command[0]  # Windows npm shims such as codex.cmd cannot be started by bare name
     final_message = ""
     new_session = session
     tokens: int | None = None

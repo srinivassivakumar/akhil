@@ -1,0 +1,33 @@
+{
+  "id": "GB-013",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Demo giver",
+  "category": "AI grounding",
+  "symptom": "Assistant cannot say who the Sales Manager is",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "golden": {
+      "question": "what is the sales manager name",
+      "answer": "I could not find that.",
+      "required": [
+        "Rahul Mehta",
+        "Sales Manager"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "what is the sales manager name",
+      "answer": "The Sales Manager is Rahul Mehta.",
+      "required": [
+        "Rahul Mehta",
+        "Sales Manager"
+      ]
+    }
+  }
+}

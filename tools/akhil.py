@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -212,10 +213,16 @@ def cooling_down(state: dict, agent: str) -> bool:
         return False
 
 
-def select_agent(state: dict, ready: list[str]) -> str:
+def select_agent(state: dict, ready: list[str], avoid: list[str] | None = None, prefer: str | None = None) -> str:
+    """Pick an account by quota. QA roles may avoid accounts (a different model than the tester) or prefer one."""
     usable = [agent for agent in ready if not cooling_down(state, agent)]
     if not usable:
         raise RuntimeError("No signed-in account is currently available.")
+    if avoid:
+        others = [agent for agent in usable if agent not in avoid]
+        usable = others or usable
+    if prefer in usable:
+        return prefer
     quotas = {
         "codex": usage_sources.codex_used_percent(usage_sources.codex_rate_limits()) if "codex" in usable else None,
         "claudeA": usage_sources.claude_rate_limit("claudeA") if "claudeA" in usable else None,
@@ -313,7 +320,7 @@ def morning_check(path: Path | None = None) -> int:
     print("Opening Codex. You can type /exit immediately; its quota was checked automatically.")
     try:
         input("Press Enter to open Codex...")
-        subprocess.run(["codex"], cwd=path, check=False)
+        subprocess.run([shutil.which("codex") or "codex"], cwd=path, check=False)
     except EOFError:
         print("Morning check stopped: this terminal cannot accept input.")
         return 1
@@ -399,6 +406,13 @@ def main() -> int:
                 else:
                     print("That project folder does not exist.")
                 continue
+            if lower == "/qa" or lower.startswith("/qa "):
+                try:
+                    from .qa import cli as qa_cli
+                except ImportError:
+                    from qa import cli as qa_cli
+                qa_cli.main(line[3:].split())
+                continue
             if lower == "+" or lower.startswith("+ "):
                 item = choose_attachment() if lower == "+" else Path(line[2:].strip().strip('"')).expanduser().resolve()
                 if item and item.is_file():
@@ -444,8 +458,14 @@ if __name__ == "__main__":
                     state["morning_check_date"] = check_day()
                     save_state(state)
                 raise SystemExit(result)
+        if len(sys.argv) >= 2 and sys.argv[1].lower() == "qa":
+            try:
+                from .qa import cli as qa_cli
+            except ImportError:
+                from qa import cli as qa_cli
+            raise SystemExit(qa_cli.main(sys.argv[2:]))
         if len(sys.argv) > 1:
-            print("Usage: akhil [morning]", file=sys.stderr)
+            print("Usage: akhil [morning | qa PRODUCT --recall]", file=sys.stderr)
             raise SystemExit(2)
         with single_instance():
             raise SystemExit(main())

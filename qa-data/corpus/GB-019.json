@@ -1,0 +1,30 @@
+{
+  "id": "GB-019",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Found by us",
+  "category": "Input validation",
+  "symptom": "Odd text (null characters) caused server errors",
+  "expect": [
+    "NETWORK_ERROR"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "network": [
+      {
+        "url": "/api/employee/ai/chat",
+        "status": 500
+      }
+    ]
+  },
+  "good": {
+    "network": [
+      {
+        "url": "/api/employee/ai/chat",
+        "status": 400,
+        "expected": true
+      }
+    ]
+  }
+}

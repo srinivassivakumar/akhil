@@ -1,0 +1,31 @@
+{
+  "id": "PQ-004",
+  "date": "2026-11-03",
+  "product": "ProcureIQ and GenBi",
+  "reporter": "Tester",
+  "category": "Performance",
+  "symptom": "App download runs at 0 to 5 KB/s through the public tunnel",
+  "expect": [
+    "SLOW"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-or-known",
+  "bad": {
+    "timing": [
+      {
+        "name": "71 MB app download",
+        "kbps": 3,
+        "min_kbps": 500
+      }
+    ]
+  },
+  "good": {
+    "timing": [
+      {
+        "name": "71 MB app download",
+        "kbps": 2400,
+        "min_kbps": 500
+      }
+    ]
+  }
+}

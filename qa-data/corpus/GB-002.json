@@ -1,0 +1,34 @@
+{
+  "id": "GB-002",
+  "date": "2026-11-16",
+  "product": "GenBi",
+  "reporter": "Tester Satyaveni",
+  "category": "Data/logic",
+  "symptom": "'Assign to' list is empty so tasks cannot be completed",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "lists": [
+      {
+        "name": "Assign to",
+        "items": [],
+        "expected_nonempty": true
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "Assign to",
+        "items": [
+          "Rahul Mehta",
+          "Priya Nair"
+        ],
+        "expected_nonempty": true
+      }
+    ]
+  }
+}

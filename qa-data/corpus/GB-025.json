@@ -1,0 +1,19 @@
+{
+  "id": "GB-025",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent on the live CEO app",
+  "category": "Plausibility",
+  "symptom": "The same total is written as 1,87,90,517 and as 18,790,517 on one screen (Indian and international digit grouping mixed)",
+  "expect": [
+    "NUMBER_STYLE_MIXED"
+  ],
+  "skill": "stack_react",
+  "status": "open-found-by-agent",
+  "bad": {
+    "text": "Total 1,87,90,517. The AI says the total is 18,790,517."
+  },
+  "good": {
+    "text": "Total 1,87,90,517. The AI says the total is 1,87,90,517."
+  }
+}

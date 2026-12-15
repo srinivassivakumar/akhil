@@ -1,0 +1,31 @@
+{
+  "id": "GB-017",
+  "date": "2026-12-08",
+  "product": "GenBi",
+  "reporter": "Found by us",
+  "category": "AI grounding",
+  "symptom": "AI answered an HR discount question with an invented 10%",
+  "expect": [
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "golden": {
+      "question": "what discount applies",
+      "answer": "The discount is 10%.",
+      "forbidden": [
+        "10%"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "what discount applies",
+      "answer": "No document states a discount.",
+      "forbidden": [
+        "10%"
+      ]
+    }
+  }
+}

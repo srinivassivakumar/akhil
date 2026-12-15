@@ -1,0 +1,57 @@
+{
+  "id": "GB-001",
+  "date": "2026-11-16",
+  "product": "GenBi",
+  "reporter": "Tester Satyaveni",
+  "category": "UI layout",
+  "symptom": "First launch: joined words (Asha RaoCEO), title shown twice, boxes overlap",
+  "expect": [
+    "TEXT_JOINED_WORDS",
+    "TEXT_REPEATED_WORD",
+    "OVERLAP"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-or-known",
+  "bad": {
+    "text": "Asha RaoCEO\nGenBI GenBI Dashboard",
+    "elements": [
+      {
+        "name": "title",
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 40,
+        "kind": "text"
+      },
+      {
+        "name": "welcome",
+        "x": 100,
+        "y": 10,
+        "w": 300,
+        "h": 40,
+        "kind": "text"
+      }
+    ]
+  },
+  "good": {
+    "text": "Asha Rao CEO\nGenBI Dashboard",
+    "elements": [
+      {
+        "name": "title",
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 40,
+        "kind": "text"
+      },
+      {
+        "name": "welcome",
+        "x": 0,
+        "y": 60,
+        "w": 300,
+        "h": 40,
+        "kind": "text"
+      }
+    ]
+  }
+}

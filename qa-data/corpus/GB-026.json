@@ -1,0 +1,47 @@
+{
+  "id": "GB-026",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent on the live CEO app",
+  "category": "AI grounding",
+  "symptom": "'how many employee do company have?' is refused while 'How many employee are their?' answers 6",
+  "expect": [
+    "REFUSAL_INCONSISTENT"
+  ],
+  "skill": "stack_node_api",
+  "status": "open-found-by-agent",
+  "bad": {
+    "variants": [
+      {
+        "question": "how many employee do company have?",
+        "facts": [],
+        "refused": true
+      },
+      {
+        "question": "How many employee are their?",
+        "facts": [
+          "6"
+        ],
+        "refused": false
+      }
+    ]
+  },
+  "good": {
+    "variants": [
+      {
+        "question": "how many employee do company have?",
+        "facts": [
+          "6"
+        ],
+        "refused": false
+      },
+      {
+        "question": "How many employee are their?",
+        "facts": [
+          "6"
+        ],
+        "refused": false
+      }
+    ]
+  }
+}

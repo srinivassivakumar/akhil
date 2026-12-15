@@ -1,0 +1,25 @@
+{
+  "id": "GB-023",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Found in logs",
+  "category": "Background job",
+  "symptom": "Six scheduled jobs failed at once when the database connection dropped and did not retry",
+  "expect": [
+    "LOG_JOB_ERROR"
+  ],
+  "skill": "stack_ops",
+  "status": "open-found-in-logs",
+  "bad": {
+    "server_logs": [
+      {
+        "source": "genbi-testing-api-1",
+        "line": "ERROR [TaskAlerts] Invalid `prisma.task.findMany()` invocation",
+        "count": 1
+      }
+    ]
+  },
+  "good": {
+    "server_logs": []
+  }
+}

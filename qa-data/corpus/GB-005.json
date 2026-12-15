@@ -1,0 +1,49 @@
+{
+  "id": "GB-005",
+  "date": "2026-11-19",
+  "product": "GenBi",
+  "reporter": "Tester (report 2)",
+  "category": "Time logic",
+  "symptom": "Contract pop-ups: 24 h never appears, 6 h says 'Expiring in 24 hours'",
+  "expect": [
+    "POPUP_TEXT_MISMATCH",
+    "POPUP_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-or-known",
+  "bad": {
+    "popups": [
+      {
+        "window_hours": 6,
+        "text": "Expiring in 24 hours"
+      }
+    ],
+    "popups_expected": [
+      24,
+      6,
+      1
+    ],
+    "popups_shown": [
+      6,
+      1
+    ]
+  },
+  "good": {
+    "popups": [
+      {
+        "window_hours": 6,
+        "text": "Expiring in 6 hours"
+      }
+    ],
+    "popups_expected": [
+      24,
+      6,
+      1
+    ],
+    "popups_shown": [
+      24,
+      6,
+      1
+    ]
+  }
+}

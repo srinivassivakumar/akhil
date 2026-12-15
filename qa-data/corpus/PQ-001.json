@@ -1,0 +1,30 @@
+{
+  "id": "PQ-001",
+  "date": "2026-10-18",
+  "product": "GenBi and ProcureIQ apps",
+  "reporter": "Tester",
+  "category": "First-run / multi-app",
+  "symptom": "Admin app closes when the Employee app is opened",
+  "expect": [
+    "PROCESS_CLOSED"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-or-known",
+  "bad": {
+    "processes": [
+      {
+        "name": "Admin app",
+        "alive_after_other_app_opens": false,
+        "intended": false
+      }
+    ]
+  },
+  "good": {
+    "processes": [
+      {
+        "name": "Admin app",
+        "alive_after_other_app_opens": true
+      }
+    ]
+  }
+}

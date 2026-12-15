@@ -1,0 +1,40 @@
+{
+  "id": "GB-012",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Demo giver",
+  "category": "AI grounding",
+  "symptom": "CEO assistant gives the employee count but not the names",
+  "expect": [
+    "COUNT_NAMES_MISMATCH"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "answers": [
+      {
+        "question": "what are the names of 6 active employees",
+        "text": "There are 6 employees.",
+        "count": 6,
+        "names": []
+      }
+    ]
+  },
+  "good": {
+    "answers": [
+      {
+        "question": "what are the names of 6 active employees",
+        "text": "Rahul Mehta, Priya Nair and 4 more.",
+        "count": 6,
+        "names": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "GB-014",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Demo giver",
+  "category": "UI layout",
+  "symptom": "Time machine 'Go back in time' button not level with its inputs",
+  "expect": [
+    "ALIGN_OFF"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-or-known",
+  "bad": {
+    "align_groups": [
+      {
+        "label": "Time machine row",
+        "tolerance": 6,
+        "elements": [
+          {
+            "y": 100,
+            "h": 40
+          },
+          {
+            "y": 100,
+            "h": 40
+          },
+          {
+            "y": 70,
+            "h": 40
+          }
+        ]
+      }
+    ]
+  },
+  "good": {
+    "align_groups": [
+      {
+        "label": "Time machine row",
+        "tolerance": 6,
+        "elements": [
+          {
+            "y": 100,
+            "h": 40
+          },
+          {
+            "y": 100,
+            "h": 40
+          },
+          {
+            "y": 101,
+            "h": 39
+          }
+        ]
+      }
+    ]
+  }
+}

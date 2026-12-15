@@ -138,7 +138,8 @@ class AkhilTests(unittest.TestCase):
                 self.assertEqual(akhil.morning_check(), 0)
             self.assertIn("Claude A: no new quota reading", output.getvalue())
             self.assertIn("Claude B: 40% used", output.getvalue())
-            self.assertEqual(commands, ["codex", "claude", "claude"])
+            # codex may be resolved to a full npm shim path (codex.CMD) on Windows, so compare program names
+            self.assertEqual([Path(item).stem.lower() for item in commands], ["codex", "claude", "claude"])
 
     def test_first_prompt_checks_once_then_keeps_original_prompt(self):
         state = {"projects": {}, "runs": [], "cooldowns": {}}

@@ -1,0 +1,36 @@
+{
+  "id": "GB-008",
+  "date": "2026-12-02",
+  "product": "GenBi",
+  "reporter": "Tester",
+  "category": "Input validation",
+  "symptom": "Task due date accepts '07-07-202778 08:59'",
+  "expect": [
+    "JUNK_ACCEPTED",
+    "TEXT_IMPOSSIBLE_DATE"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-or-known",
+  "bad": {
+    "text": "Due 07-07-202778 08:59",
+    "inputs": [
+      {
+        "field": "Due date",
+        "value": "07-07-202778 08:59",
+        "accepted": true,
+        "should_reject": true
+      }
+    ]
+  },
+  "good": {
+    "text": "Due 12-12-2026 08:15",
+    "inputs": [
+      {
+        "field": "Due date",
+        "value": "07-07-202778 08:59",
+        "accepted": false,
+        "should_reject": true
+      }
+    ]
+  }
+}
