@@ -133,3 +133,21 @@ class ServerLogTests(unittest.TestCase):
         from qa.checks import server_logs
         rows = server_logs.summarize(["error id 12 token=abc123", "error id 99 token=zzz", "other"])
         self.assertEqual({"line": "error id N token=<hidden>", "count": 2}, rows[0])
+
+
+class AgentFoundChecksTests(unittest.TestCase):
+    def test_mixed_digit_grouping(self):
+        self.assertIn("NUMBER_STYLE_MIXED", codes(plausibility.check({"text": "Total 1,87,90,517 and 18,790,517"})))
+        self.assertEqual(set(), codes(plausibility.check({"text": "Total 1,87,90,517 and 3,46,000 and 12,345 and 123"})))
+        self.assertEqual(set(), codes(plausibility.check({"text": "Total 18,790,517 and 6,798,000"})))
+
+    def test_refusal_must_not_depend_on_wording(self):
+        mixed = {"variants": [{"question": "a", "refused": True}, {"question": "b", "facts": ["6"]}]}
+        self.assertIn("REFUSAL_INCONSISTENT", codes(invariants.check(mixed)))
+        both_refused = {"variants": [{"question": "a", "refused": True}, {"question": "b", "refused": True}]}
+        self.assertEqual(set(), codes(invariants.check(both_refused)))
+
+    def test_internal_codes_are_reported_once_each(self):
+        found = text_lint.check({"text": "EMP001 and EMP001 and EMP002 in GENBIDEMOCOMPAN_609646"})
+        self.assertEqual(3, len([item for item in found if item.code == "TEXT_INTERNAL_CODE"]))
+        self.assertEqual(set(), codes(text_lint.check({"text": "EMP001", "allow_words": ["EMP001"]})))

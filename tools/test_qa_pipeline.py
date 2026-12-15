@@ -78,6 +78,12 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual("t", report["findings"][0]["title"])
         self.assertEqual("A1", report["findings"][0]["id"])
 
+    def test_coverage_accepts_objects_and_flow_role_strings_only(self):
+        body = {"findings": [], "coverage": ["F03/ceo", {"flow": "F01", "role": "ceo"}, "F04", {"flow": "F05"}, 7], "not_covered": ["x", 3]}
+        report = protocol.parse_report("```json\n" + json.dumps(body) + "\n```")
+        self.assertEqual([("F03", "ceo"), ("F01", "ceo")], [(item["flow"], item["role"]) for item in report["coverage"]])
+        self.assertEqual(["x", "3"], report["not_covered"])
+
     def test_rejects_bad_reports(self):
         for text in ("no json here", '```json\n{"findings": [{"title": "only title"}]}\n```', '```json\n[1]\n```'):
             with self.assertRaises(protocol.ReportError):

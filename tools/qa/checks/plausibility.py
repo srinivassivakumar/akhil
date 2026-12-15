@@ -11,6 +11,9 @@ except ImportError:  # pragma: no cover
 
 RANGE_IDENTICAL = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:to|–)\s*\1(?![\d,])")
 ERROR_ABOUT_ZERO = re.compile(r"error (?:of )?about 0(?!\d|\.\d)", re.IGNORECASE)
+# 18,790,517 (groups of three) versus 1,87,90,517 (Indian: last three, then pairs).
+WESTERN_NUMBER = re.compile(r"(?<![\d,])\d{1,3}(?:,\d{3}){2,}(?![\d,])")
+INDIAN_NUMBER = re.compile(r"(?<![\d,])\d{1,2}(?:,\d{2})+,\d{3}(?![\d,])")
 DATE_TOKEN = re.compile(r"(?<![\d.])(\d{1,2})[-/](\d{1,2})[-/](\d+)(?![\d.])")
 
 
@@ -33,6 +36,9 @@ def check(snapshot: dict) -> list[Finding]:
         found.append(Finding("RANGE_IDENTICAL", f"range '{match.group()}' has the same number at both ends", where=match.group()))
     for match in ERROR_ABOUT_ZERO.finditer(text):
         found.append(Finding("ERROR_ABOUT_ZERO", f"'{match.group()}' claims no uncertainty", where=match.group()))
+    western, indian = WESTERN_NUMBER.search(text), INDIAN_NUMBER.search(text)
+    if western and indian:
+        found.append(Finding("NUMBER_STYLE_MIXED", f"'{indian.group()}' and '{western.group()}' group digits in two different ways", where=f"{indian.group()} / {western.group()}"))
     for match in DATE_TOKEN.finditer(text):
         reason = impossible_date(int(match.group(1)), int(match.group(2)), match.group(3))
         if reason:

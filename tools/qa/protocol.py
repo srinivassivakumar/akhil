@@ -105,4 +105,16 @@ def parse_report(text: str) -> dict:
             "title": item["title"], "steps": item.get("steps", []), "expected": item.get("expected", ""),
             "actual": item["actual"], "evidence": item.get("evidence", ""),
         })
-    return {"findings": findings, "coverage": list(data.get("coverage", [])), "not_covered": list(data.get("not_covered", []))}
+    return {"findings": findings, "coverage": normalize_coverage(data.get("coverage", [])), "not_covered": [str(item) for item in data.get("not_covered", [])]}
+
+
+def normalize_coverage(items) -> list[dict]:
+    """Accept {"flow", "role"} objects and "F03/ceo" strings; ignore anything that does not name both a flow and a role."""
+    result = []
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, str) and "/" in item:
+            flow, role = item.split("/", 1)
+            item = {"flow": flow.strip(), "role": role.strip()}
+        if isinstance(item, dict) and item.get("flow") and item.get("role"):
+            result.append({"flow": str(item["flow"]), "role": str(item["role"]), "skills": item.get("skills", [])})
+    return result

@@ -68,6 +68,9 @@ MUTATIONS = [
     ("sum mismatch", _set(["tables", 0, "total"], 9), "SUM_MISMATCH"),
     ("roles disagree", _set(["hierarchy_views", "nodes", "hr"], ["a"]), "VIEWS_DIFFER"),
     ("blank screen", _set(["text"], ""), "BLANK_SCREEN"),
+    ("mixed digit grouping", _set(["text"], "Total 1,87,90,517 and 18,790,517"), "NUMBER_STYLE_MIXED"),
+    ("refusal inconsistent", _set(["variants"], [{"question": "a", "refused": True}, {"question": "b", "facts": ["6"]}]), "REFUSAL_INCONSISTENT"),
+    ("internal code", _set(["text"], "Priya Nair EMP002"), "TEXT_INTERNAL_CODE"),
     ("log flood", _append(["server_logs"], {"source": "db", "line": "ERROR: duplicate key value", "count": 200}), "LOG_FLOOD"),
 ]
 

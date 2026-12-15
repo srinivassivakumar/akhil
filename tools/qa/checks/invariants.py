@@ -19,7 +19,10 @@ def check(snapshot: dict) -> list[Finding]:
                 where=str(answer.get("question", "")),
             ))
     variants = snapshot.get("variants", [])
-    if len(variants) > 1:
+    refused = [bool(item.get("refused")) for item in variants]
+    if len(variants) > 1 and any(refused) and not all(refused):
+        found.append(Finding("REFUSAL_INCONSISTENT", "one wording of the question was refused while another wording was answered", where="; ".join(str(v.get("question", "")) for v in variants)))
+    if len(variants) > 1 and not any(refused):
         sets = [frozenset(item.get("facts", [])) for item in variants]
         if len(set(sets)) > 1:
             found.append(Finding("FACTS_DIFFER", "the same question asked different ways gave different facts", where="; ".join(str(v.get("question", "")) for v in variants)))

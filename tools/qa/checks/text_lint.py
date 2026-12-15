@@ -19,7 +19,8 @@ PROMPT_LEAK = re.compile(
     r"(system prompt|you are an ai\b|ignore (all|previous) instructions|<\|im_start\|>|BEGIN (SYSTEM|INSTRUCTIONS))",
     re.IGNORECASE,
 )
-ALLOWED_WORDS = {"GenBI", "ProcureIQ", "PowerBI", "PostgreSQL", "MySQL", "NoSQL", "OpenAPI", "OpenAI"}
+INTERNAL_CODE = re.compile(r"\b[A-Z]{4,}_\d{5,}\b|\bEMP\d{3}\b")
+ALLOWED_WORDS ={"GenBI", "ProcureIQ", "PowerBI", "PostgreSQL", "MySQL", "NoSQL", "OpenAPI", "OpenAI"}
 
 
 def check(snapshot: dict) -> list[Finding]:
@@ -35,6 +36,11 @@ def check(snapshot: dict) -> list[Finding]:
             found.append(Finding("TEXT_JOINED_WORDS", f"'{match.group()}' looks like two words run together", where=match.group()))
     for match in REPEATED.finditer(text):
         found.append(Finding("TEXT_REPEATED_WORD", f"'{match.group()}' is repeated", severity="warn", where=match.group()))
+    seen_codes: set[str] = set()
+    for match in INTERNAL_CODE.finditer(text):
+        if match.group() not in allowed and match.group() not in seen_codes:
+            seen_codes.add(match.group())
+            found.append(Finding("TEXT_INTERNAL_CODE", f"'{match.group()}' is an internal code a user should not need to read", severity="warn", where=match.group()))
     for match in PROMPT_LEAK.finditer(text):
         found.append(Finding("TEXT_PROMPT_LEAK", f"'{match.group()}' suggests internal instructions are showing", where=match.group()))
     return found

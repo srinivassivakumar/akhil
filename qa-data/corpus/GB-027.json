@@ -1,0 +1,19 @@
+{
+  "id": "GB-027",
+  "date": "2026-12-15",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent on the live CEO app",
+  "category": "UI polish",
+  "symptom": "The sidebar footer and AI answers show internal codes (GENBIDEMOCOMPAN_609646, EMP002)",
+  "expect": [
+    "TEXT_INTERNAL_CODE"
+  ],
+  "skill": "stack_react",
+  "status": "open-found-by-agent",
+  "bad": {
+    "text": "GenBi Demo Company (GENBIDEMOCOMPAN_609646)\nEMP002 Priya Nair"
+  },
+  "good": {
+    "text": "GenBi Demo Company\nPriya Nair"
+  }
+}
