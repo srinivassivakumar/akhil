@@ -209,7 +209,8 @@ if ((wants('F09') || wants('F10')) && ROLE === 'hr') {
 if (wants('F12') && ROLE === 'ceo') {
   try {
     if (await navTo(/My ?Files/i)) {
-      const row = page.locator('tr', { hasText: /\.pdf/i }).first();
+      await page.locator('tbody tr').first().waitFor({ timeout: 45000 }).catch(() => {});
+      const row = page.locator('tbody tr', { hasText: /pdf/i }).first();
       if (await row.count()) {
         await row.getByRole('button', { name: 'View' }).click(); await sleep(6000);
         const viewer = page.locator('.overlay').first();
