@@ -46,7 +46,7 @@ def corpus_for(product: str | None) -> list[dict]:
     if not product:
         return bugs
     word = product.lower()
-    return [bug for bug in bugs if word in bug["product"].lower()]
+    return [bug for bug in bugs if word in bug["product"].lower().replace(" ", "")]
 
 
 def layer_for(finding: dict) -> str:
@@ -90,7 +90,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         if args.nightly:
-            return nightly.run_nightly(args.product or "genbi", args.force)
+            return nightly.run_all(args.product, args.force, logs=True)
         if args.logs:
             from .spec import load_product
             findings, notes = logs.check_vm_logs(load_product(args.product or "genbi"), args.since)

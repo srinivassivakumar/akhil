@@ -46,7 +46,8 @@
       "vm": 111,
       "label": "GenBi (testing and production rooms)",
       "allow": [
-        "checkpoint"
+        "checkpoint",
+        "terminating connection due to administrator command"
       ]
     }
   ]
