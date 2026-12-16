@@ -135,6 +135,7 @@ def codex_rate_limits(timeout: float = 12) -> dict[str, Any] | None:
             text=True,
             encoding="utf-8",
             errors="replace",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except OSError:
         return None

@@ -25,6 +25,17 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ("codex", "claudeA", "claudeB")
+NO_CONSOLE_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def agent_window_options() -> dict[str, Any]:
+    """Give an agent and its shell children one hidden Windows console."""
+    if os.name != "nt":
+        return {}
+    startup = subprocess.STARTUPINFO()
+    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow = subprocess.SW_HIDE
+    return {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": startup}
 WINDOW = timedelta(hours=5)
 STICKY_MARGIN = 25_000  # Prefer a live conversation until it is materially ahead in local usage.
 LIMIT_COOLDOWN = timedelta(hours=1)
@@ -70,7 +81,8 @@ def available(agent: str) -> bool:
     try:
         if agent == "codex":
             check = subprocess.run(
-                [shutil.which("codex") or "codex", "login", "status"], cwd=ROOT, capture_output=True, text=True, timeout=15
+                [shutil.which("codex") or "codex", "login", "status"], cwd=ROOT,
+                capture_output=True, text=True, timeout=15, creationflags=NO_CONSOLE_WINDOW,
             )
             return check.returncode == 0 and "logged in using chatgpt" in (check.stdout + check.stderr).lower()
         check = subprocess.run(
@@ -80,6 +92,7 @@ def available(agent: str) -> bool:
             capture_output=True,
             text=True,
             timeout=15,
+            creationflags=NO_CONSOLE_WINDOW,
         )
         if check.returncode != 0:
             return False
@@ -156,17 +169,34 @@ def build_command(
     extra_args: list[str] | None = None,
     sandbox: str | None = None,
     permission_mode: str | None = None,
+    mode: str | None = None,
 ) -> list[str]:
     """Build the CLI command. extra_args, sandbox and permission_mode are for QA roles; defaults are unchanged."""
+    if mode not in (None, "full_access", "plan"):
+        raise ValueError(f"Unknown AKHIL mode: {mode}")
+    if mode == "plan":
+        session = None  # Never resume a writable conversation in a planning request.
     if agent == "codex":
         if session:
             command = ["codex", "exec", "resume", "--json", session]
         else:
-            command = ["codex", "exec", "--json", "--sandbox", sandbox or "workspace-write"]
+            command = ["codex", "exec", "--json"]
+        if mode == "full_access":
+            command += ["--dangerously-bypass-approvals-and-sandbox"]
+        elif mode == "plan":
+            command += ["--sandbox", "read-only", "-c", "approval_policy=never", "--ephemeral"]
+        elif not session:
+            command += ["--sandbox", sandbox or "workspace-write"]
         for image in images or []:
             command += ["--image", image]
         return command + list(extra_args or []) + ["-"]
-    command = ["claude", "--print", "--verbose", "--output-format", "stream-json", "--permission-mode", permission_mode or "auto"]
+    command = ["claude", "--print", "--verbose", "--output-format", "stream-json"]
+    if mode == "full_access":
+        command += ["--dangerously-skip-permissions"]
+    elif mode == "plan":
+        command += ["--permission-mode", "plan", "--tools", "Read,Glob,Grep", "--strict-mcp-config"]
+    else:
+        command += ["--permission-mode", permission_mode or "auto"]
     extra_dirs = {str(Path(item).parent) for item in attachments or [] if not Path(item).is_relative_to(cwd)}
     for directory in sorted(extra_dirs):
         command += ["--add-dir", directory]
@@ -185,8 +215,13 @@ def run_agent(
     extra_args: list[str] | None = None,
     sandbox: str | None = None,
     permission_mode: str | None = None,
+    show_progress: bool = True,
+    mode: str | None = None,
+    stop_event: threading.Event | None = None,
 ) -> tuple[bool, str | None, int | None, str]:
-    command = build_command(agent, session, images, attachments, cwd, extra_args, sandbox, permission_mode)
+    if stop_event and stop_event.is_set():
+        raise RuntimeError("Request stopped.")
+    command = build_command(agent, session, images, attachments, cwd, extra_args, sandbox, permission_mode, mode)
     command[0] = shutil.which(command[0]) or command[0]  # Windows npm shims such as codex.cmd cannot be started by bare name
     final_message = ""
     new_session = session
@@ -206,12 +241,34 @@ def run_agent(
             text=True,
             encoding="utf-8",
             errors="replace",
+            **agent_window_options(),
         )
+        if stop_event:
+            def stop_process() -> None:
+                while not stop_event.wait(0.2):
+                    if process.poll() is not None:
+                        return
+                if process.poll() is not None:
+                    return
+                if os.name == "nt":
+                    try:
+                        subprocess.run(
+                            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                            capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW,
+                            check=False, timeout=6,
+                        )
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+                if process.poll() is None:
+                    process.terminate()
+
+            threading.Thread(target=stop_process, daemon=True).start()
         stop_heartbeat = threading.Event()
 
         def heartbeat() -> None:
             while not stop_heartbeat.wait(25):
-                print("AKHIL is still working...", flush=True)
+                if show_progress:
+                    print("AKHIL is still working...", flush=True)
 
         threading.Thread(target=heartbeat, daemon=True).start()
         try:
@@ -254,6 +311,8 @@ def run_agent(
             raise
         finally:
             stop_heartbeat.set()
+            if process.stdout is not None:
+                process.stdout.close()
         errors.seek(0)
         stderr_text = errors.read().strip()
 

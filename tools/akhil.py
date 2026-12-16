@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -29,6 +30,14 @@ WINDOW = timedelta(hours=5)
 COOLDOWN = timedelta(hours=1)
 INDIA_TIME = timezone(timedelta(hours=5, minutes=30))
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
+MODE_FULL = "full_access"
+MODE_PLAN = "plan"
+MODES = (MODE_FULL, MODE_PLAN)
+
+
+def current_mode(state: dict) -> str:
+    mode = state.get("mode", MODE_FULL)
+    return mode if mode in MODES else MODE_FULL
 
 
 @contextmanager
@@ -89,9 +98,17 @@ def save_state(state: dict) -> None:
 def remember_project(state: dict, path: Path) -> dict:
     key = str(path.resolve())
     project = state["projects"].setdefault(key, {"sessions": {}, "recent": [], "last_agent": None})
+    project_history(project)
     project["last_touched"] = now_utc().isoformat()
     save_state(state)
     return project
+
+
+def project_history(project: dict) -> list[dict]:
+    """Keep full chats per project, including exchanges saved by older versions."""
+    if "history" not in project:
+        project["history"] = [dict(exchange) for exchange in project.get("recent", [])]
+    return project["history"]
 
 
 def vscode_recent_projects() -> list[tuple[str, dict]]:
@@ -238,9 +255,17 @@ def select_agent(state: dict, ready: list[str], avoid: list[str] | None = None, 
     return min(usable, key=lambda agent: (totals[agent], AGENTS.index(agent)))
 
 
-def context_for(project: dict, path: Path, agent: str, prompt: str, attachments: list[Path]) -> str:
-    parts = [f"Work in project: {path}"]
-    if agent != project.get("last_agent"):
+def context_for(
+    project: dict, path: Path, agent: str, prompt: str, attachments: list[Path], mode: str = MODE_FULL
+) -> str:
+    parts = [
+        f"Active project: {path} (project name: {path.name}).",
+        "Keep this conversation focused on the active project. Interpret requests in its context and answer using "
+        "its files and this project's chat history. If a request is unrelated to this project or clearly about "
+        "another project, briefly ask the user to select the relevant project instead of answering that topic. "
+        "Do not use context from other projects.",
+    ]
+    if agent != project.get("last_agent") or mode != project.get("last_mode", MODE_FULL):
         for filename in ("docs/AI_HANDOFF.md", "AGENTS.md", "CLAUDE.md"):
             if (path / filename).exists():
                 parts.append(f"Read {filename} for current project context.")
@@ -253,40 +278,69 @@ def context_for(project: dict, path: Path, agent: str, prompt: str, attachments:
     if attachments:
         parts.append("Attachments for this request (inspect the relevant files):")
         parts.extend(str(item) for item in attachments)
-    parts.append("Check the current project files and relevant instructions before acting. Summarize what you changed and verified.")
+    if mode == MODE_PLAN:
+        parts.append(
+            "Plan only. Read what is needed, then give a concrete plan. Do not edit files, run commands that change state, "
+            "deploy, publish, or perform external actions. Do not ask to start implementation in this request."
+        )
+    else:
+        parts.append("Check the current project files and relevant instructions before acting. Summarize what you changed and verified.")
     return "\n\n".join(parts)
 
 
-def run_prompt(state: dict, path: Path, prompt: str, attachments: list[Path]) -> bool:
+def run_prompt_result(
+    state: dict, path: Path, prompt: str, attachments: list[Path], *, quiet: bool = False,
+    mode: str = MODE_FULL, stop_event: threading.Event | None = None,
+) -> tuple[bool, str]:
+    if mode not in MODES:
+        raise ValueError(f"Unknown AKHIL mode: {mode}")
     project = remember_project(state, path)
+    if stop_event and stop_event.is_set():
+        raise RuntimeError("Request stopped.")
     ready = [agent for agent in AGENTS if ai_router.available(agent)]
+    if stop_event and stop_event.is_set():
+        raise RuntimeError("Request stopped.")
     agent = select_agent(state, ready)
-    session = project["sessions"].get(agent)
+    session = project["sessions"].get(agent) if mode == MODE_FULL else None
     images = [str(item) for item in attachments if item.suffix.lower() in IMAGE_TYPES]
-    full_prompt = context_for(project, path, agent, prompt, attachments)
-    print("AKHIL is working...", flush=True)
+    full_prompt = context_for(project, path, agent, prompt, attachments, mode)
+    if not quiet:
+        print("AKHIL is working...", flush=True)
     success, new_session, tokens, result = ai_router.run_agent(
-        agent, full_prompt, session, cwd=path, images=images, attachments=[str(item) for item in attachments]
+        agent, full_prompt, session, cwd=path, images=images,
+        attachments=[str(item) for item in attachments], show_progress=not quiet, mode=mode,
+        stop_event=stop_event,
     )
-    print(result or "No final response was returned.")
-    if new_session:
+    if not quiet:
+        print(result or "No final response was returned.")
+    if new_session and mode == MODE_FULL:
         project["sessions"][agent] = new_session
     if success:
         project["last_agent"] = agent
+        project["last_mode"] = mode
+        project_history(project).append({
+            "at": now_utc().isoformat(), "user": prompt, "assistant": result,
+            "attachments": [str(item) for item in attachments],
+        })
         project["recent"].append({"user": prompt[:1200], "assistant": result[-1600:]})
         project["recent"] = project["recent"][-4:]
     elif any(phrase in result.lower() for phrase in ("rate limit", "usage limit", "quota exceeded", "limit reached")):
         state["cooldowns"][agent] = (now_utc() + COOLDOWN).isoformat()
-        print("AKHIL will use another available account for the next prompt.")
+        if not quiet:
+            print("AKHIL will use another available account for the next prompt.")
     state["runs"].append(
         {"at": now_utc().isoformat(), "agent": agent, "tokens": tokens or 0, "measured": tokens is not None}
     )
     cutoff = now_utc() - WINDOW
     state["runs"] = [run for run in state["runs"] if datetime.fromisoformat(run["at"]) >= cutoff]
     save_state(state)
-    if not success:
+    if not success and not quiet:
         print("This run failed. Inspect any file edits before retrying.")
-    return success
+    return success, result or "No final response was returned."
+
+
+def run_prompt(state: dict, path: Path, prompt: str, attachments: list[Path], mode: str = MODE_FULL) -> bool:
+    return run_prompt_result(state, path, prompt, attachments, mode=mode)[0]
 
 
 def show_usage(state: dict) -> None:
@@ -355,17 +409,6 @@ def morning_check(path: Path | None = None) -> int:
     return 0
 
 
-def first_prompt_check(state: dict, path: Path) -> None:
-    """Run the morning flow once on the first real prompt of each India calendar day."""
-    today = check_day()
-    if state.get("morning_check_date") == today:
-        return
-    print("First prompt today: checking Codex, Claude A, and Claude B before sending it.")
-    morning_check(path)
-    state["morning_check_date"] = today
-    save_state(state)
-
-
 def main() -> int:
     try:
         state = load_state()
@@ -373,7 +416,7 @@ def main() -> int:
         remember_project(state, project_path)
         attachments: list[Path] = []
         print(f"Opened {project_path}")
-        print("AKHIL ready. Type a prompt, history, +, /paste, /usage, /project PATH, or /exit.")
+        print("AKHIL ready. Type a prompt, /mode full, /mode plan, history, +, /paste, /usage, /project PATH, or /exit.")
         while True:
             try:
                 line = input(f"AKHIL [{project_path.name}]> ").strip()
@@ -395,6 +438,11 @@ def main() -> int:
                 continue
             if lower in ("/usage", "usage", "/status"):
                 show_usage(state)
+                continue
+            if lower in ("/mode full", "/mode plan"):
+                state["mode"] = MODE_FULL if lower.endswith("full") else MODE_PLAN
+                save_state(state)
+                print("Mode: Full access" if state["mode"] == MODE_FULL else "Mode: Plan")
                 continue
             if lower.startswith("/project "):
                 selected = Path(line.split(" ", 1)[1].strip(' "')).expanduser().resolve()
@@ -436,8 +484,7 @@ def main() -> int:
                 if not line:
                     continue
             try:
-                first_prompt_check(state, project_path)
-                if run_prompt(state, project_path, line, attachments):
+                if run_prompt(state, project_path, line, attachments, current_mode(state)):
                     attachments.clear()
             except KeyboardInterrupt:
                 print("\nAKHIL stopped the run. Check for partial file edits before retrying.")
@@ -464,11 +511,18 @@ if __name__ == "__main__":
             except ImportError:
                 from qa import cli as qa_cli
             raise SystemExit(qa_cli.main(sys.argv[2:]))
+        if len(sys.argv) == 2 and sys.argv[1].lower() == "terminal":
+            with single_instance():
+                raise SystemExit(main())
         if len(sys.argv) > 1:
-            print("Usage: akhil [morning | qa PRODUCT --recall]", file=sys.stderr)
+            print("Usage: akhil [terminal | morning | qa PRODUCT --recall]", file=sys.stderr)
             raise SystemExit(2)
         with single_instance():
-            raise SystemExit(main())
+            try:
+                from .akhil_gui import main as gui_main
+            except ImportError:
+                from akhil_gui import main as gui_main
+            raise SystemExit(gui_main())
     except RuntimeError as exc:
         print(f"AKHIL: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc

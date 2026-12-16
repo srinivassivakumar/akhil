@@ -50,6 +50,27 @@ class UsageSourceTests(unittest.TestCase):
             path.write_text("\n".join(rows), encoding="utf-8")
             self.assertEqual(usage_sources.codex_tokens(Path(folder), datetime.now(timezone.utc) - timedelta(hours=1)), 150)
 
+    def test_codex_quota_check_does_not_open_a_console(self):
+        class FakeProcess:
+            stdin = io.StringIO()
+            stdout = io.StringIO('{"id":1,"result":{}}\n{"id":2,"result":{"rateLimits":{}}}\n')
+
+            def terminate(self):
+                pass
+
+            def wait(self, timeout=None):
+                return 0
+
+        with (
+            patch.object(usage_sources, "_codex_quota_cache", None),
+            patch.object(usage_sources.subprocess, "Popen", return_value=FakeProcess()) as popen,
+        ):
+            self.assertIsNotNone(usage_sources.codex_rate_limits())
+        self.assertEqual(
+            popen.call_args.kwargs["creationflags"],
+            getattr(usage_sources.subprocess, "CREATE_NO_WINDOW", 0),
+        )
+
     def test_claude_quota_snapshot_expires(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / ".akhil"

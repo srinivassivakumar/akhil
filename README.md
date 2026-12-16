@@ -2,7 +2,7 @@
 
 Sri's Ai agent based on his first electronics mentor Akhil
 
-AKHIL is a single prompt in the VS Code terminal that sends coding requests to one of three signed-in agents: Codex, Claude A, or Claude B. It works with any local project folder, keeps a short project history, offers a clickable recent-project picker, and can attach files to the next request.
+AKHIL opens a desktop chat window for coding requests. It chooses among three signed-in accounts in the background, keeps per-project context, and has a visible + button for images, documents, and other files.
 
 ## Set up on Windows
 
@@ -14,9 +14,9 @@ AKHIL is a single prompt in the VS Code terminal that sends coding requests to o
 
 To reuse an existing second Claude profile, set `AKHIL_CLAUDE_B_CONFIG_DIR` to its folder before step 4. In PowerShell, for example: `[Environment]::SetEnvironmentVariable('AKHIL_CLAUDE_B_CONFIG_DIR', 'C:\path\to\second-profile', 'User')`. Restart the terminal afterward.
 
-The first prompt each day checks Codex usage and opens Codex, Claude A, and Claude B in sequence. Type `/exit` in Codex. In each Claude session, send a short message and then type `/exit`; AKHIL holds your original prompt and sends it after the check. Claude snapshots are used for 15 minutes, then AKHIL routes using local token estimates. The estimates can miss browser, cloud, or other-device activity.
+Normal prompts go straight to the chat. Run `akhil morning` separately if you want to refresh interactive Claude quota snapshots. AKHIL uses local token estimates when snapshots are unavailable or older than 15 minutes.
 
-Type `history` to reopen the recent-project picker, `/usage` to inspect readings, `+` to attach a file, `/paste` for a multiline request, and `exit` to return to the normal terminal. See [the full guide](docs/AKHIL.md).
+Use the workspace sidebar to switch folders, **History** to review that project's chats, **+ Attach** to add files, and **Enter** to send (**Shift+Enter** adds a new line). Choose **Full access** to let AKHIL act without permission prompts, or **Plan** to get a read-only plan. AKHIL keeps answers focused on the selected project. Run `akhil terminal` for the original terminal interface, where `/mode full` and `/mode plan` switch modes. See [the full guide](docs/AKHIL.md).
 
 ## QA: checking screens the way the human tester did
 

@@ -1,4 +1,7 @@
 import unittest
+import sys
+import threading
+import time
 from io import StringIO
 from datetime import datetime, timedelta, timezone
 from subprocess import CompletedProcess
@@ -49,8 +52,25 @@ class RouterTests(unittest.TestCase):
 
     def test_codex_login_status_can_be_on_stderr(self):
         response = CompletedProcess(["codex", "login", "status"], 0, "", "Logged in using ChatGPT")
-        with patch.object(ai_router.subprocess, "run", return_value=response):
+        with patch.object(ai_router.subprocess, "run", return_value=response) as run:
             self.assertTrue(ai_router.available("codex"))
+        self.assertEqual(run.call_args.kwargs["creationflags"], ai_router.NO_CONSOLE_WINDOW)
+
+    def test_modes_use_non_interactive_cli_permissions(self):
+        full_codex = ai_router.build_command("codex", "session", mode="full_access")
+        plan_codex = ai_router.build_command("codex", "session", mode="plan")
+        full_claude = ai_router.build_command("claudeA", "session", mode="full_access")
+        plan_claude = ai_router.build_command("claudeA", "session", mode="plan")
+        self.assertIn("--dangerously-bypass-approvals-and-sandbox", full_codex)
+        self.assertNotIn("--sandbox", full_codex)
+        self.assertIn("--dangerously-skip-permissions", full_claude)
+        self.assertIn("read-only", plan_codex)
+        self.assertEqual(plan_codex.count("--sandbox"), 1)
+        self.assertIn("--ephemeral", plan_codex)
+        self.assertNotIn("session", plan_codex)
+        self.assertEqual(plan_claude[plan_claude.index("--permission-mode") + 1], "plan")
+        self.assertEqual(plan_claude[plan_claude.index("--tools") + 1], "Read,Glob,Grep")
+        self.assertNotIn("session", plan_claude)
 
     def test_reads_codex_json_events_without_a_live_request(self):
         class FakeProcess:
@@ -64,8 +84,13 @@ class RouterTests(unittest.TestCase):
             def wait(self):
                 return 0
 
-        with patch.object(ai_router.subprocess, "Popen", return_value=FakeProcess()):
+        with patch.object(ai_router.subprocess, "Popen", return_value=FakeProcess()) as popen:
             self.assertEqual(ai_router.run_agent("codex", "task", None), (True, "abc", 120, "Done"))
+        if sys.platform == "win32":
+            self.assertEqual(popen.call_args.kwargs["creationflags"], ai_router.subprocess.CREATE_NEW_CONSOLE)
+            startup = popen.call_args.kwargs["startupinfo"]
+            self.assertEqual(startup.wShowWindow, ai_router.subprocess.SW_HIDE)
+            self.assertTrue(startup.dwFlags & ai_router.subprocess.STARTF_USESHOWWINDOW)
 
     def test_reads_claude_result_without_a_live_request(self):
         class FakeProcess:
@@ -95,6 +120,23 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(session, "abc")
         self.assertIsNone(tokens)
         self.assertIn("without a completed response", message)
+
+    def test_stop_event_ends_a_running_child(self):
+        stop = threading.Event()
+        result = []
+        command = [sys.executable, "-c", "import time; time.sleep(30)"]
+
+        def invoke():
+            result.append(ai_router.run_agent("codex", "task", None, stop_event=stop))
+
+        with patch.object(ai_router, "build_command", return_value=command):
+            worker = threading.Thread(target=invoke)
+            worker.start()
+            time.sleep(0.3)
+            stop.set()
+            worker.join(timeout=8)
+        self.assertFalse(worker.is_alive())
+        self.assertFalse(result[0][0])
 
 
 if __name__ == "__main__":
