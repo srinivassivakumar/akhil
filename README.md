@@ -6,7 +6,7 @@ AKHIL opens a desktop chat window for coding requests. It chooses among three si
 
 ## Set up on Windows
 
-1. Install Python 3.10 or newer, the Codex CLI, and Claude Code CLI.
+1. Install Python 3.10 or newer, the Codex CLI, and Claude Code CLI. Run `python -m pip install Pillow` for the illustrated desktop backdrop.
 2. Sign in to Codex with ChatGPT and to Claude Code with the first Claude subscription.
 3. From this repository's root, run `.\tools\claude-profile.ps1 -Profile secondary` and sign in with the second Claude subscription. Its default profile folder is `~/.claude-akhil-secondary`. If you already have a separate Claude Code profile elsewhere, set `AKHIL_CLAUDE_B_CONFIG_DIR` to that folder instead.
 4. Run `python .\tools\install_akhil_statusline.py` to enable Claude usage snapshots in both profiles.

@@ -231,7 +231,7 @@ def cooling_down(state: dict, agent: str) -> bool:
 
 
 def select_agent(state: dict, ready: list[str], avoid: list[str] | None = None, prefer: str | None = None) -> str:
-    """Pick an account by quota. QA roles may avoid accounts (a different model than the tester) or prefer one."""
+    """Pick an account by fresh quota, then recent tokens when quota is unknown."""
     usable = [agent for agent in ready if not cooling_down(state, agent)]
     if not usable:
         raise RuntimeError("No signed-in account is currently available.")
@@ -300,21 +300,38 @@ def run_prompt_result(
     ready = [agent for agent in AGENTS if ai_router.available(agent)]
     if stop_event and stop_event.is_set():
         raise RuntimeError("Request stopped.")
-    agent = select_agent(state, ready)
-    session = project["sessions"].get(agent) if mode == MODE_FULL else None
     images = [str(item) for item in attachments if item.suffix.lower() in IMAGE_TYPES]
-    full_prompt = context_for(project, path, agent, prompt, attachments, mode)
     if not quiet:
         print("AKHIL is working...", flush=True)
-    success, new_session, tokens, result = ai_router.run_agent(
-        agent, full_prompt, session, cwd=path, images=images,
-        attachments=[str(item) for item in attachments], show_progress=not quiet, mode=mode,
-        stop_event=stop_event,
-    )
+    attempted: set[str] = set()
+    while True:
+        agent = select_agent(state, [item for item in ready if item not in attempted])
+        session = project["sessions"].get(agent) if mode == MODE_FULL else None
+        full_prompt = context_for(project, path, agent, prompt, attachments, mode)
+        success, new_session, tokens, result = ai_router.run_agent(
+            agent, full_prompt, session, cwd=path, images=images,
+            attachments=[str(item) for item in attachments], show_progress=not quiet, mode=mode,
+            stop_event=stop_event,
+        )
+        if new_session and mode == MODE_FULL:
+            project["sessions"][agent] = new_session
+        state["runs"].append(
+            {"at": now_utc().isoformat(), "agent": agent, "tokens": tokens or 0, "measured": tokens is not None}
+        )
+        limit_hit = not success and any(
+            phrase in result.lower() for phrase in ("rate limit", "usage limit", "quota exceeded", "limit reached")
+        )
+        if limit_hit:
+            state["cooldowns"][agent] = (now_utc() + COOLDOWN).isoformat()
+        attempted.add(agent)
+        if not limit_hit or stop_event and stop_event.is_set() or not any(
+            item not in attempted and not cooling_down(state, item) for item in ready
+        ):
+            break
+        if not quiet:
+            print(f"{agent} reached its limit. Trying another signed-in account...", flush=True)
     if not quiet:
         print(result or "No final response was returned.")
-    if new_session and mode == MODE_FULL:
-        project["sessions"][agent] = new_session
     if success:
         project["last_agent"] = agent
         project["last_mode"] = mode
@@ -324,13 +341,6 @@ def run_prompt_result(
         })
         project["recent"].append({"user": prompt[:1200], "assistant": result[-1600:]})
         project["recent"] = project["recent"][-4:]
-    elif any(phrase in result.lower() for phrase in ("rate limit", "usage limit", "quota exceeded", "limit reached")):
-        state["cooldowns"][agent] = (now_utc() + COOLDOWN).isoformat()
-        if not quiet:
-            print("AKHIL will use another available account for the next prompt.")
-    state["runs"].append(
-        {"at": now_utc().isoformat(), "agent": agent, "tokens": tokens or 0, "measured": tokens is not None}
-    )
     cutoff = now_utc() - WINDOW
     state["runs"] = [run for run in state["runs"] if datetime.fromisoformat(run["at"]) >= cutoff]
     save_state(state)

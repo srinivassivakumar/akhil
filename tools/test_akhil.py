@@ -39,6 +39,37 @@ class AkhilTests(unittest.TestCase):
         ):
             self.assertEqual(akhil.select_agent(state, list(akhil.AGENTS)), "claudeB")
 
+    def test_token_fallback_can_select_each_of_the_three_accounts(self):
+        state = {"runs": [], "cooldowns": {}}
+        with (
+            patch.object(akhil.usage_sources, "codex_rate_limits", return_value=None),
+            patch.object(akhil.usage_sources, "claude_rate_limit", return_value=None),
+        ):
+            for selected in akhil.AGENTS:
+                totals = {agent: 9000 for agent in akhil.AGENTS}
+                totals[selected] = 100
+                with patch.object(akhil.usage_sources, "local_token_totals", return_value=totals):
+                    self.assertEqual(akhil.select_agent(state, list(akhil.AGENTS)), selected)
+
+    def test_rate_limit_retries_same_prompt_on_another_account(self):
+        state = {"projects": {}, "runs": [], "cooldowns": {}}
+        first = (False, None, 5, "rate limit reached")
+        second = (True, "new-session", 20, "Answered using the project")
+        with (
+            patch.object(akhil.ai_router, "available", return_value=True),
+            patch.object(akhil, "select_agent", side_effect=["codex", "claudeA"]),
+            patch.object(akhil.ai_router, "run_agent", side_effect=[first, second]) as run,
+            patch.object(akhil, "save_state"),
+        ):
+            success, answer = akhil.run_prompt_result(state, Path("C:/finops"), "Explain this repo", [], quiet=True)
+        self.assertTrue(success)
+        self.assertEqual(answer, "Answered using the project")
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args_list[0].args[0], "codex")
+        self.assertEqual(run.call_args_list[1].args[0], "claudeA")
+        self.assertIn("codex", state["cooldowns"])
+        self.assertEqual(len(state["projects"][str(Path("C:/finops"))]["history"]), 1)
+
     def test_context_passes_recent_exchange_when_account_changes(self):
         project = {
             "last_agent": "codex",

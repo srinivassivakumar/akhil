@@ -11,6 +11,11 @@ from pathlib import Path
 from tkinter import filedialog
 
 try:
+    from PIL import Image, ImageDraw, ImageEnhance, ImageOps, ImageTk
+except ImportError:  # The chat still works when Pillow is unavailable.
+    Image = ImageDraw = ImageEnhance = ImageOps = ImageTk = None
+
+try:
     from . import akhil
 except ImportError:
     import akhil
@@ -26,6 +31,68 @@ TEXT = "#edf4ff"
 MUTED = "#93a7bf"
 ACCENT = "#73dfc3"
 BLUE = "#7ab6ff"
+BACKDROP = Path(__file__).resolve().parent.parent / "assets" / "akhil-wallpaper.png"
+
+
+class Wallpaper:
+    """Paint aligned crops of one wallpaper behind the whole Tk layout."""
+
+    def __init__(self, root: tk.Tk, source: object):
+        self.root = root
+        self.source = source
+        self.panels: list[tuple[tk.Widget, tk.Label]] = []
+        self._image = None
+        self._size = (0, 0)
+        self._job = None
+        root.bind("<Configure>", self.schedule, add="+")
+
+    def register(self, panel: tk.Widget) -> None:
+        if self.source is None:
+            return
+        backdrop = tk.Label(panel, bg=BG, bd=0, highlightthickness=0)
+        backdrop._akhil_wallpaper = True
+        backdrop.place(x=0, y=0, relwidth=1, relheight=1)
+        backdrop.lower()
+        self.panels.append((panel, backdrop))
+
+    def schedule(self, _event=None) -> None:
+        if self._job is None:
+            self._job = self.root.after(80, self.refresh)
+
+    def refresh(self) -> None:
+        self._job = None
+        if self.source is None:
+            return
+        size = (self.root.winfo_width(), self.root.winfo_height())
+        if min(size) < 10:
+            return
+        if size != self._size:
+            self._image = ImageOps.fit(self.source, size, centering=(0.5, 0.5))
+            self._image = ImageEnhance.Brightness(self._image).enhance(0.78)
+            self._size = size
+        for panel, backdrop in self.panels:
+            if not panel.winfo_exists() or not backdrop.winfo_exists():
+                continue
+            width, height = panel.winfo_width(), panel.winfo_height()
+            if min(width, height) < 2:
+                continue
+            x = panel.winfo_rootx() - self.root.winfo_rootx()
+            y = panel.winfo_rooty() - self.root.winfo_rooty()
+            crop = self._image.crop((x, y, x + width, y + height))
+            photo = ImageTk.PhotoImage(crop)
+            backdrop.configure(image=photo)
+            backdrop.image = photo
+            backdrop.place(x=0, y=0, relwidth=1, relheight=1)
+            backdrop.lower()
+
+    def crop(self, panel: tk.Widget, width: int, height: int):
+        if self.source is None:
+            return None
+        if self._image is None or self._size != (self.root.winfo_width(), self.root.winfo_height()):
+            self.refresh()
+        x = panel.winfo_rootx() - self.root.winfo_rootx()
+        y = panel.winfo_rooty() - self.root.winfo_rooty()
+        return self._image.crop((x, y, x + width, y + height))
 
 
 def visible_cmd_windows() -> set[int]:
@@ -75,49 +142,52 @@ class AkhilWindow:
         self._cmd_job: str | None = None
         self._known_cmd_windows: set[int] = set()
         self._hidden_cmd_windows: set[int] = set()
+        source = Image.open(BACKDROP).convert("RGB") if Image and BACKDROP.exists() else None
+        self.wallpaper = Wallpaper(root, source)
 
         root.title("AKHIL")
-        root.geometry("1080x740")
-        root.minsize(760, 520)
+        root.geometry("1360x820")
+        root.minsize(1000, 600)
         root.configure(bg=BG)
         root.protocol("WM_DELETE_WINDOW", self.close)
+        if os.name == "nt":
+            root.state("zoomed")
 
         shell = tk.Frame(root, bg=BG)
         shell.pack(fill="both", expand=True)
+        self.wallpaper.register(shell)
         self.sidebar = tk.Frame(shell, bg=SIDEBAR, width=215)
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
+        self.wallpaper.register(self.sidebar)
         main = tk.Frame(shell, bg=BG)
         main.pack(side="left", fill="both", expand=True)
+        self.wallpaper.register(main)
 
-        brand = tk.Frame(self.sidebar, bg=SIDEBAR, padx=18, pady=22)
-        brand.pack(fill="x")
-        tk.Label(brand, text="A", bg=ACCENT, fg=BG, width=2,
-                 font=("Segoe UI", 16, "bold")).pack(side="left", padx=(0, 10))
-        brand_text = tk.Frame(brand, bg=SIDEBAR)
-        brand_text.pack(side="left")
-        tk.Label(brand_text, text="AKHIL", bg=SIDEBAR, fg=TEXT,
-                 font=("Segoe UI", 15, "bold")).pack(anchor="w")
-        tk.Label(brand_text, text="PROJECT ASSISTANT", bg=SIDEBAR, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
-        tk.Frame(self.sidebar, bg=BORDER, height=1).pack(fill="x", padx=18)
-        tk.Label(self.sidebar, text="WORKSPACES", bg=SIDEBAR, fg=MUTED,
-                 font=("Segoe UI", 9, "bold"), anchor="w").pack(fill="x", padx=18, pady=(25, 9))
+        workspace_label = tk.Label(self.sidebar, text="WORKSPACES", bg=SIDEBAR, fg=MUTED,
+                                    font=("Segoe UI", 9, "bold"), anchor="w")
+        workspace_label.pack(fill="x", padx=18, pady=(25, 9))
         self.sidebar_projects = tk.Frame(self.sidebar, bg=SIDEBAR)
         self.sidebar_projects.pack(fill="x", padx=10)
-        tk.Button(self.sidebar, text="+  Open a folder", command=self.choose_project,
-                  bg=SIDEBAR, fg=BLUE, activebackground=PANEL, activeforeground=TEXT,
-                  relief="flat", bd=0, padx=12, pady=9, anchor="w", cursor="hand2",
-                  font=("Segoe UI", 10)).pack(fill="x", padx=10, pady=(5, 0))
-        tk.Label(self.sidebar, text="One project at a time", bg=SIDEBAR, fg=MUTED,
-                 font=("Segoe UI", 9), anchor="w").pack(side="bottom", fill="x", padx=18, pady=20)
+        self.wallpaper.register(self.sidebar_projects)
+        open_folder = tk.Button(self.sidebar, text="+  Open a folder", command=self.choose_project,
+                                bg=SIDEBAR, fg=BLUE, activebackground=PANEL, activeforeground=TEXT,
+                                relief="flat", bd=0, padx=12, pady=9, anchor="w", cursor="hand2",
+                                font=("Segoe UI", 10))
+        open_folder.pack(fill="x", padx=10, pady=(5, 0))
+        sidebar_footer = tk.Label(self.sidebar, text="One project at a time", bg=SIDEBAR, fg=MUTED,
+                                  font=("Segoe UI", 9), anchor="w")
+        sidebar_footer.pack(side="bottom", fill="x", padx=18, pady=20)
 
-        header = tk.Frame(main, bg=BG, padx=26, pady=19)
-        header.pack(side="top", fill="x")
+        header = tk.Frame(main, bg=BG)
+        header.pack(side="top", fill="x", padx=26, pady=19)
+        self.wallpaper.register(header)
         heading = tk.Frame(header, bg=BG)
         heading.pack(side="left", fill="x", expand=True)
-        tk.Label(heading, text="ACTIVE WORKSPACE", bg=BG, fg=ACCENT,
-                 font=("Segoe UI", 8, "bold"), anchor="w").pack(anchor="w")
+        self.wallpaper.register(heading)
+        active_label = tk.Label(heading, text="ACTIVE WORKSPACE", bg=BG, fg=ACCENT,
+                                font=("Segoe UI", 8, "bold"), anchor="w")
+        active_label.pack(anchor="w")
         self.project_name = tk.Label(heading, text="", bg=BG, fg=TEXT,
                                      font=("Segoe UI", 19, "bold"), anchor="w")
         self.project_name.pack(anchor="w", pady=(2, 0))
@@ -156,26 +226,12 @@ class AkhilWindow:
             button.pack(side="left", padx=(0, 3))
             self.mode_buttons.append(button)
 
-        tk.Frame(main, bg=BORDER, height=1).pack(side="top", fill="x")
-        self.transcript = tk.Text(
-            main, wrap="word", bg=BG, fg=TEXT, insertbackground=TEXT,
-            selectbackground="#355577", relief="flat", bd=0, padx=36, pady=25,
-            font=("Segoe UI", 11), spacing3=8, state="disabled", cursor="arrow",
-        )
-        self.transcript.tag_configure("speaker_user", foreground=BLUE, font=("Segoe UI", 9, "bold"),
-                                      spacing1=14, spacing3=7)
-        self.transcript.tag_configure("speaker_akhil", foreground=ACCENT, font=("Segoe UI", 9, "bold"),
-                                      spacing1=14, spacing3=7)
-        self.transcript.tag_configure("body_user", foreground=TEXT, background=USER_CARD,
-                                      lmargin1=16, lmargin2=16, rmargin=16, spacing3=10)
-        self.transcript.tag_configure("body_akhil", foreground=TEXT, background=PANEL,
-                                      lmargin1=16, lmargin2=16, rmargin=16, spacing3=10)
-        self.transcript.tag_configure("muted", foreground=MUTED, font=("Segoe UI", 9))
-        self.transcript.tag_configure("welcome", foreground=TEXT, font=("Segoe UI", 21, "bold"),
-                                      spacing1=50, spacing3=12)
+        self._messages: list[tuple[str, str, list[Path]]] = []
+        self._canvas_images: list[object] = []
 
-        bottom = tk.Frame(main, bg=BG, padx=26, pady=17)
-        bottom.pack(side="bottom", fill="x")
+        bottom = tk.Frame(main, bg=BG)
+        bottom.pack(side="bottom", fill="x", padx=26, pady=17)
+        self.wallpaper.register(bottom)
         self.composer_title = tk.Label(bottom, text="", bg=BG, fg=TEXT,
                                         font=("Segoe UI", 10, "bold"), anchor="w")
         self.composer_title.pack(fill="x", pady=(0, 9))
@@ -210,13 +266,17 @@ class AkhilWindow:
         self.status.pack(fill="x", pady=(8, 0))
         chat_area = tk.Frame(main, bg=BG)
         chat_area.pack(fill="both", expand=True)
+        self.transcript = tk.Canvas(chat_area, bg=BG, highlightthickness=0, bd=0)
+        self._chat_backdrop_item: int | None = None
         transcript_scroll = tk.Scrollbar(
-            chat_area, command=self.transcript.yview, bg=PANEL, troughcolor=BG,
+            chat_area, command=self.scroll_transcript, bg=PANEL, troughcolor=BG,
             activebackground=BORDER, highlightthickness=0, relief="flat", bd=0, width=10,
         )
         transcript_scroll.pack(side="right", fill="y")
         self.transcript.configure(yscrollcommand=transcript_scroll.set)
         self.transcript.pack(side="left", fill="both", expand=True)
+        self.transcript.bind("<Configure>", lambda _event: self.render_transcript())
+        self.transcript.bind("<MouseWheel>", self.scroll_transcript_wheel)
         self.update_project_label()
         self.refresh_projects()
         self.show_project_chat()
@@ -225,34 +285,91 @@ class AkhilWindow:
         self._poll_job = root.after(100, self.poll_results)
 
     def add_message(self, speaker: str, body: str, files: list[Path] | None = None) -> None:
-        self.transcript.configure(state="normal")
-        if self.transcript.index("end-1c") != "1.0":
-            self.transcript.insert("end", "\n")
-        is_user = speaker == "You"
-        self.transcript.insert("end", ("YOU" if is_user else "AKHIL") + "\n",
-                               "speaker_user" if is_user else "speaker_akhil")
-        self.transcript.insert("end", body.strip() + "\n",
-                               "body_user" if is_user else "body_akhil")
-        if files:
-            self.transcript.insert("end", "Attached: " + ", ".join(p.name for p in files) + "\n", "muted")
-        self.transcript.configure(state="disabled")
-        self.transcript.see("end")
+        self._messages.append((speaker, body.strip(), list(files or [])))
+        self.render_transcript(scroll_to_end=True)
+
+    def scroll_transcript(self, *args: str) -> None:
+        self.transcript.yview(*args)
+        self.keep_chat_backdrop_fixed()
+
+    def scroll_transcript_wheel(self, event: tk.Event) -> str:
+        self.transcript.yview_scroll(-int(event.delta / 120), "units")
+        self.keep_chat_backdrop_fixed()
+        return "break"
+
+    def keep_chat_backdrop_fixed(self) -> None:
+        if self._chat_backdrop_item is not None:
+            self.transcript.coords(self._chat_backdrop_item, 0, self.transcript.canvasy(0))
 
     def show_project_chat(self) -> None:
-        self.transcript.configure(state="normal")
-        self.transcript.delete("1.0", "end")
-        self.transcript.configure(state="disabled")
+        self._messages.clear()
         project = self.state["projects"][str(self.project)]
         history = akhil.project_history(project)
-        if not history:
-            self.transcript.configure(state="normal")
-            self.transcript.insert("end", f"Ready for {self.project.name}\n", "welcome")
-            self.transcript.insert("end", "Ask about this project, its files, or the next change you want to make.\n", "muted")
-            self.transcript.configure(state="disabled")
         for exchange in history:
             files = [Path(item) for item in exchange.get("attachments", [])]
-            self.add_message("You", exchange.get("user", ""), files)
-            self.add_message("AKHIL", exchange.get("assistant", ""))
+            self._messages.append(("You", exchange.get("user", ""), files))
+            self._messages.append(("AKHIL", exchange.get("assistant", ""), []))
+        self.render_transcript(scroll_to_end=bool(history))
+        if history:
+            self.root.after_idle(lambda: self.render_transcript(scroll_to_end=True))
+
+    def render_transcript(self, scroll_to_end: bool = False) -> None:
+        """Draw readable chat cards over the dimmed artwork."""
+        canvas = self.transcript
+        width, height = canvas.winfo_width(), canvas.winfo_height()
+        if width < 10 or height < 10:
+            return
+        old_view = canvas.yview()[0]
+        canvas.delete("all")
+        self._chat_backdrop_item = None
+        self._canvas_images.clear()
+        card_width = min(670, max(260, int(width * 0.76)))
+        y = 32
+        if not self._messages:
+            canvas.create_text(36, 48, text=f"Ready for {self.project.name}", anchor="nw",
+                               fill=TEXT, font=("Segoe UI", 22, "bold"))
+            canvas.create_text(37, 100,
+                               text="Ask about this project, its files, or the next change you want to make.",
+                               anchor="nw", width=max(220, width - 74), fill=MUTED,
+                               font=("Segoe UI", 10))
+        else:
+            for speaker, body, files in self._messages:
+                is_user = speaker == "You"
+                x = max(24, width - card_width - 30) if is_user else 30
+                body_text = body + (("\n\nAttached: " + ", ".join(p.name for p in files)) if files else "")
+                label = canvas.create_text(x + 20, y + 17, text="YOU" if is_user else "AKHIL",
+                                           anchor="nw", fill=BLUE if is_user else ACCENT,
+                                           font=("Segoe UI", 9, "bold"))
+                message = canvas.create_text(x + 20, y + 47, text=body_text or " ",
+                                             anchor="nw", width=card_width - 40, fill=TEXT,
+                                             font=("Segoe UI", 11))
+                bbox = canvas.bbox(message)
+                card_height = max(92, (bbox[3] - y) + 22)
+                if Image:
+                    card = Image.new("RGBA", (card_width, card_height), (0, 0, 0, 0))
+                    ImageDraw.Draw(card).rounded_rectangle(
+                        (0, 0, card_width - 1, card_height - 1), radius=16,
+                        fill=(24, 46, 70, 226) if is_user else (12, 26, 43, 220),
+                        outline=(120, 166, 194, 100), width=1,
+                    )
+                    card_photo = ImageTk.PhotoImage(card)
+                    self._canvas_images.append(card_photo)
+                    card_item = canvas.create_image(x, y, image=card_photo, anchor="nw")
+                else:
+                    card_item = canvas.create_rectangle(x, y, x + card_width, y + card_height,
+                                                        fill=USER_CARD if is_user else PANEL, outline=BORDER)
+                canvas.tag_lower(card_item, label)
+                y += card_height + 18
+        total_height = max(height, y + 25)
+        crop = self.wallpaper.crop(canvas, width, height)
+        if crop is not None:
+            photo = ImageTk.PhotoImage(crop)
+            self._canvas_images.append(photo)
+            self._chat_backdrop_item = canvas.create_image(0, 0, image=photo, anchor="nw")
+            canvas.tag_lower(self._chat_backdrop_item)
+        canvas.configure(scrollregion=(0, 0, width, total_height))
+        canvas.yview_moveto(1 if scroll_to_end else old_view)
+        self.keep_chat_backdrop_fixed()
 
     def open_history(self) -> None:
         if self.history_window is not None and self.history_window.winfo_exists():
@@ -340,21 +457,24 @@ class AkhilWindow:
 
     def refresh_projects(self) -> None:
         for child in self.sidebar_projects.winfo_children():
-            child.destroy()
+            if not getattr(child, "_akhil_wallpaper", False):
+                child.destroy()
         projects = akhil.recent_projects(self.state)
         if all(Path(path) != self.project for path, _ in projects):
             projects.insert(0, (str(self.project), {}))
         for path, _ in projects[:5]:
             folder = Path(path)
             active = folder == self.project
-            tk.Button(
+            button = tk.Button(
                 self.sidebar_projects, text="  " + (folder.name[:21] + "..." if len(folder.name) > 24 else folder.name),
                 command=lambda target=folder: self.switch_project(target),
                 bg=PANEL if active else SIDEBAR, fg=ACCENT if active else TEXT,
                 activebackground=PANEL, activeforeground=TEXT,
                 relief="flat", bd=0, padx=12, pady=9, anchor="w",
                 font=("Segoe UI", 10, "bold" if active else "normal"), cursor="hand2",
-            ).pack(fill="x", pady=2)
+            )
+            button.pack(fill="x", pady=2)
+        self.wallpaper.schedule()
 
     def set_mode(self) -> None:
         self.state["mode"] = self.mode.get()
@@ -510,7 +630,7 @@ class AkhilWindow:
                 self.add_message("AKHIL", reply)
                 self.refresh_history()
             else:
-                self.add_message("AKHIL", "I couldn't complete that request. Please check the account sign-ins and try again.")
+                self.add_message("AKHIL", reply or "I couldn't complete that request. Please check the account sign-ins and try again.")
             self.prompt.focus_set()
         self._poll_job = self.root.after(100, self.poll_results)
 
