@@ -212,9 +212,12 @@ if (wants('F12') && ROLE === 'ceo') {
       await page.locator('tbody tr').first().waitFor({ timeout: 45000 }).catch(() => {});
       const row = page.locator('tbody tr', { hasText: /pdf/i }).first();
       if (await row.count()) {
-        await row.getByRole('button', { name: 'View' }).click(); await sleep(6000);
+        await row.getByRole('button', { name: 'View' }).click();
         const viewer = page.locator('.overlay').first();
-        const rendered = (await viewer.locator('canvas, iframe, embed, object').count()) > 0;
+        // The PDF renders after a spinner (pdf.js loads over the public link): wait up to 45 s for the page itself before judging.
+        let rendered = false;
+        for (let waited = 0; waited < 45000 && !rendered; waited += 1500) { await sleep(1500); rendered = (await viewer.locator('canvas, iframe, embed, object').count()) > 0 || /No preview is available|could not|failed|error/i.test(await viewer.innerText().catch(() => '')); }
+        rendered = (await viewer.locator('canvas, iframe, embed, object').count()) > 0;
         const failed = /No preview is available|could not|failed|error/i.test(await viewer.innerText().catch(() => ''));
         await save('F12', 'My Files', { file_open: [{ type: 'pdf', opened: rendered && !failed }] });
         await closeAll();
