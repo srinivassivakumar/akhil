@@ -182,3 +182,16 @@ class SelfMarkTests(unittest.TestCase):
         self.assertEqual(set(), codes(invariants.check({"hierarchy_views": views})))
         views["nodes"]["hr"] = ["Priya Nair", "Someone Else"]
         self.assertIn("VIEWS_DIFFER", codes(invariants.check({"hierarchy_views": views})))
+
+
+class NestingIsNotOverlapTests(unittest.TestCase):
+    def test_a_box_inside_another_is_nesting(self):
+        label = {"name": "Email", "x": 100, "y": 100, "w": 300, "h": 60, "kind": "text"}
+        field = {"name": "INPUT", "x": 102, "y": 128, "w": 296, "h": 30, "kind": "input"}
+        show = {"name": "Show", "x": 340, "y": 131, "w": 50, "h": 24, "kind": "button"}
+        self.assertEqual(set(), codes(layout.check({"elements": [label, field, show]})))
+
+    def test_a_real_partial_overlap_is_still_found(self):
+        first = {"name": "title", "x": 0, "y": 0, "w": 300, "h": 40, "kind": "text"}
+        second = {"name": "welcome", "x": 200, "y": 10, "w": 300, "h": 40, "kind": "text"}
+        self.assertIn("OVERLAP", codes(layout.check({"elements": [first, second]})))

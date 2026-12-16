@@ -1,12 +1,34 @@
 {
   "name": "procureiq",
   "stack": "Python server (pa-server, pa-server-pilot, pa-bedrock services on VM 110), desktop and web clients",
-  "stack_skills": ["stack_node_api", "stack_data", "stack_ops"],
+  "stack_skills": [
+    "stack_node_api",
+    "stack_data",
+    "stack_ops"
+  ],
   "rooms": {
-    "vm": {"host": "root@100.127.159.48", "vm": 110, "services": ["pa-server.service", "pa-server-pilot.service", "pa-bedrock.service"]},
-    "production": {"note": "never touched by QA runs"}
+    "vm": {
+      "host": "root@100.127.159.48",
+      "vm": 110,
+      "services": [
+        "pa-server.service",
+        "pa-server-pilot.service",
+        "pa-bedrock.service"
+      ]
+    },
+    "production": {
+      "note": "never touched by QA runs"
+    }
   },
   "known_issues": "C:/AgenticFlow/procurement-auditor/docs/KNOWN_ISSUES.md (float money in rules.py, OCR misreads, in-process jobs)",
   "credentials": "read from the owner's vault; never copied into this repo",
-  "status": "flows written from tester reports; no live collector yet. Ask the demo giver for the real demo flows."
+  "status": "flows written from tester reports; no live collector yet. Ask the demo giver for the real demo flows.",
+  "host": "root@100.127.159.48",
+  "log_sources": [
+    {
+      "vm": 110,
+      "label": "ProcureIQ",
+      "allow": []
+    }
+  ]
 }

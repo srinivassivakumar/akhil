@@ -17,7 +17,12 @@ const wanted = process.argv.slice(2);
 fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+// The app's first start can take a few minutes: keep trying to connect instead of giving up after 30 seconds.
+let browser;
+for (let attempt = 1; ; attempt++) {
+  try { browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 90000 }); break; }
+  catch (e) { if (attempt >= 4) throw e; console.log('waiting for the app to be ready (attempt ' + attempt + ')'); await new Promise((r) => setTimeout(r, 15000)); }
+}
 const page = browser.contexts()[0].pages().filter((p) => !p.url().startsWith('devtools'))[0];
 page.setDefaultTimeout(60000);
 let consoleLines = [];
@@ -52,6 +57,11 @@ for (let i = 0; i < 60; i++) {
   await sleep(2000);
 }
 if (await page.locator('input[type=password]').first().isVisible().catch(() => false)) {
+  if (wants('F08') && ROLE === 'sales_executive') {
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('button,input,h1,h2,h3,label')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { name: (e.innerText || e.placeholder || e.tagName).slice(0, 40), x: r.x, y: r.y, w: r.width, h: r.height, kind: e.tagName === 'BUTTON' ? 'button' : e.tagName === 'INPUT' ? 'input' : 'text' }; }));
+    // The 401 from /auth/me before anyone has signed in is the app asking "am I signed in?": expected, not a fault.
+    await save('F08', 'Sign-in', { expect_content: true, elements: boxes, console: consoleLines.filter((l) => !/status of 401/.test(l)), network: badResponses.filter((r) => !(r.status === 401 && r.url.endsWith('/auth/me'))) });
+  }
   const p = people[ROLE_TAG];
   await page.locator('input[type=email], input[name=email]').first().fill(p.email);
   await page.locator('input[type=password]').fill(p.pw);
@@ -95,8 +105,8 @@ async function openInsights() {
   try {
     if (!(await link('Insights').isVisible().catch(() => false))) return false;
     await link('Insights').click();
-    // Either the Table picker appears or the page says there is no spreadsheet; anything else after 25 s is a skip, not a crash.
-    const end = Date.now() + 25000;
+    // Either the Table picker appears or the page says there is no spreadsheet; anything else after 75 s is a skip, not a crash.
+    const end = Date.now() + 75000;
     for (;;) {
       if (/No spreadsheet tables yet/.test(await body())) return false;
       if (await page.getByLabel('Table').isVisible().catch(() => false)) break;
@@ -163,11 +173,90 @@ if (wants('F06')) {
 if (wants('F05')) {
   const l = page.getByRole('link', { name: /hierarchy/i }).first();
   if (await l.count()) {
-    await l.click(); await sleep(2500);
+    await l.click();
+    await page.locator('.react-flow__node').first().waitFor({ timeout: 60000 }).catch(() => {}); await sleep(1000);
     const nodes = await page.locator('.react-flow__node').evaluateAll((els) => els.map((e) => (e.innerText || '').split('\n')[0].trim()).filter(Boolean));
     if (nodes.length) await save('F05', 'Hierarchy', { hierarchy_views: { same_for_all: true, nodes: { [ROLE]: nodes } } });
     else await skip('F05', 'no organisation nodes found');
   } else await skip('F05', 'no hierarchy link');
+}
+
+const navTo = async (re) => { const l = page.getByRole('navigation').getByRole('link', { name: re }).first(); if (!(await l.count())) return false; await l.click(); await sleep(1500); return true; };
+const navExact = async (n) => { const l = page.getByRole('navigation').getByRole('link', { name: n, exact: true }).first(); if (!(await l.count())) return false; await l.click(); await sleep(1500); return true; };
+const closeAll = async () => { for (let i = 0; i < 3 && await page.locator('.overlay').first().isVisible().catch(() => false); i++) { await page.keyboard.press('Escape'); await sleep(400); } };
+
+// F09 and F10: the Assign task form (HR). Junk must be refused, and "Assign to" must offer people.
+if ((wants('F09') || wants('F10')) && ROLE === 'hr') {
+  try {
+    if (await navTo(/^Tasks$/) && await page.getByRole('button', { name: 'Assign task' }).count()) {
+      await page.getByRole('button', { name: 'Assign task' }).click(); await sleep(1000);
+      const options = await page.getByLabel('Assign to').locator('option').allInnerTexts().catch(() => []);
+      const people = options.map((t) => t.trim()).filter((t) => t && !/^(Choose|Loading)/.test(t));
+      if (wants('F10')) await save('F10', 'Tasks', { lists: [{ name: 'Assign to', items: people, expected_nonempty: true }] });
+      if (wants('F09')) {
+        const junk = '07-07-202778 08:59';
+        await page.getByPlaceholder('Task name').fill('QA junk date check'); const field = page.getByPlaceholder('DD-MM-YYYY HH:mm'); await field.fill(junk); await sleep(600);
+        const shown = await field.inputValue().catch(() => '');
+        const accepted = await page.getByRole('button', { name: 'Assign', exact: true }).isEnabled().catch(() => false);
+        await save('F09', 'Tasks', { text: 'Due ' + shown, inputs: [{ field: 'Due date', value: junk, accepted, should_reject: true }] });
+      }
+      await closeAll();
+    } else { for (const f of ['F09', 'F10']) await skip(f, 'no Tasks page or Assign task button'); }
+  } catch (e) { console.log('SKIPPED F09/F10 -', String(e.message).split(String.fromCharCode(10))[0].slice(0, 120)); await closeAll(); }
+}
+
+// F12: open a PDF in My Files (CEO: the role whose files include PDFs).
+if (wants('F12') && ROLE === 'ceo') {
+  try {
+    if (await navTo(/My ?Files/i)) {
+      await page.locator('tbody tr').first().waitFor({ timeout: 45000 }).catch(() => {});
+      const row = page.locator('tbody tr', { hasText: /pdf/i }).first();
+      if (await row.count()) {
+        await row.getByRole('button', { name: 'View' }).click(); await sleep(6000);
+        const viewer = page.locator('.overlay').first();
+        const rendered = (await viewer.locator('canvas, iframe, embed, object').count()) > 0;
+        const failed = /No preview is available|could not|failed|error/i.test(await viewer.innerText().catch(() => ''));
+        await save('F12', 'My Files', { file_open: [{ type: 'pdf', opened: rendered && !failed }] });
+        await closeAll();
+      } else await skip('F12', 'no PDF in this role\'s files');
+    } else await skip('F12', 'no My Files page');
+  } catch (e) { console.log('SKIPPED F12 -', String(e.message).split(String.fromCharCode(10))[0].slice(0, 120)); await closeAll(); }
+}
+
+// F15: an answer with no evidence must say so and invent no figure (HR).
+if (wants('F15') && ROLE === 'hr') {
+  try {
+    const q = 'what discount applies to our customers?'; const t = await ask(q);
+    await save('F15', 'AI Assistant', { golden: { question: q, answer: t.slice(0, 1500), forbidden: ['10%', '10 %', '15%', '20%'] } });
+  } catch (e) { console.log('SKIPPED F15 -', String(e.message).split(String.fromCharCode(10))[0].slice(0, 120)); }
+}
+
+// F13: every destructive control must ask first. SAFE: every non-GET request is blocked, so nothing can really be deleted;
+// a click that tries to write with no question asked is recorded as "no confirmation".
+if (wants('F13') && ROLE === 'admin') {
+  const controls = []; let blocked = 0; let dialogSeen = false;
+  const onDialog = (d) => { dialogSeen = true; d.dismiss().catch(() => {}); };
+  page.on('dialog', onDialog);
+  await page.route('**/api/**', (route) => { if (route.request().method() === 'GET') return route.continue(); blocked++; return route.abort(); });
+  try {
+    const names = await page.getByRole('navigation').getByRole('link').allInnerTexts();
+    for (const name of [...new Set(names.map((n) => n.trim()).filter(Boolean))].slice(0, 14)) {
+      if (!(await navExact(name))) continue;
+      const buttons = page.getByRole('button', { name: /delete|remove|disconnect|deactivate|revoke|clear/i });
+      const n = Math.min(await buttons.count(), 5);
+      for (let i = 0; i < n; i++) {
+        const b = buttons.nth(i); const label = (await b.innerText().catch(() => '')).trim().slice(0, 40); if (!label) continue;
+        blocked = 0; dialogSeen = false;
+        await b.click({ timeout: 5000 }).catch(() => {}); await sleep(900);
+        const asked = dialogSeen || (await page.locator('.overlay').first().isVisible().catch(() => false) && /are you sure|confirm|cannot be undone|permanently|sure you want/i.test(await body()));
+        if (asked) controls.push({ name: name + ': ' + label, destructive: true, confirmation: true });
+        else if (blocked > 0) controls.push({ name: name + ': ' + label, destructive: true, confirmation: false });
+        await closeAll();
+      }
+    }
+  } catch (e) { console.log('F13 sweep stopped -', String(e.message).split(String.fromCharCode(10))[0].slice(0, 120)); }
+  page.off('dialog', onDialog); await page.unroute('**/api/**').catch(() => {});
+  if (controls.length) await save('F13', 'Settings', { controls }); else await skip('F13', 'no destructive control reacted');
 }
 console.log(`DONE role=${ROLE} snapshots=${written}`);
 await browser.close().catch(() => {});

@@ -1,15 +1,54 @@
 {
   "name": "genbi",
   "stack": "NestJS 11, Prisma 6, Postgres with pgvector, React 19 with Vite",
-  "stack_skills": ["stack_react", "stack_node_api", "stack_data", "stack_ops"],
+  "stack_skills": [
+    "stack_react",
+    "stack_node_api",
+    "stack_data",
+    "stack_ops"
+  ],
   "rooms": {
-    "testing": {"host": "root@100.127.159.48", "vm": 111, "path": "/opt/genbi/testing/src", "public": "https://genbi.tail9671e7.ts.net:8443"},
-    "production": {"note": "never touched by QA runs"}
+    "testing": {
+      "host": "root@100.127.159.48",
+      "vm": 111,
+      "path": "/opt/genbi/testing/src",
+      "public": "https://genbi.tail9671e7.ts.net:8443"
+    },
+    "production": {
+      "note": "never touched by QA runs"
+    }
   },
-  "real_app_vm": {"vm": 112, "rollback_snapshot": "clean-ready", "markers": ["/var/lib/pve-monitor/no-idle-pause-112"]},
+  "real_app_vm": {
+    "vm": 112,
+    "rollback_snapshot": "clean-ready",
+    "markers": [
+      "/var/lib/pve-monitor/no-idle-pause-112"
+    ]
+  },
   "release_gate": "/opt/genbi/gate/release_gate.sh",
   "credentials": "read from /opt/genbi/gate/creds.json on VM 111 (root only); never copied into this repo",
-  "after_every_run": ["reset demo download links to unused", "roll VM 112 back to clean-ready", "remove markers"],
-  "adapters": ["release_gate.sh", "ui_bug2.mjs", "click_sweep.mjs", "e2e_checks.mjs", "launch_role2.sh"],
-  "status": "adapters not wired yet; step 1 is the deterministic checks and the recall score"
+  "after_every_run": [
+    "reset demo download links to unused",
+    "roll VM 112 back to clean-ready",
+    "remove markers"
+  ],
+  "adapters": [
+    "release_gate.sh",
+    "ui_bug2.mjs",
+    "click_sweep.mjs",
+    "e2e_checks.mjs",
+    "launch_role2.sh"
+  ],
+  "status": "adapters not wired yet; step 1 is the deterministic checks and the recall score",
+  "host": "root@100.127.159.48",
+  "log_sources": [
+    {
+      "vm": 111,
+      "label": "GenBi (testing and production rooms)",
+      "allow": [
+        "checkpoint",
+        "terminating connection due to administrator command"
+      ]
+    }
+  ]
 }

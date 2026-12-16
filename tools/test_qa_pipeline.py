@@ -317,5 +317,30 @@ class DedupeTests(unittest.TestCase):
         self.assertIn("seen 3 times", merged[0]["actual"])
 
 
+class NightlyDesignTests(unittest.TestCase):
+    def test_the_cheap_checks_run_even_when_quota_is_unknown(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"AKHIL_QA_DIR": folder}):
+            self.assertEqual(0, nightly.run_nightly("genbi", quotas={}, today="2026-12-17"))
+            note = json.loads(Path(folder, "nightly.json").read_text(encoding="utf-8"))
+            self.assertEqual("2026-12-17", note["runs"]["genbi"])
+            self.assertFalse(note["heavy_allowed"])
+
+    def test_each_product_runs_once_a_day_and_log_errors_fail_the_run(self):
+        flood = ("genbi-testing-db-1" + chr(9) + "ERROR:  duplicate key value violates unique constraint k" + chr(10)) * 60
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"AKHIL_QA_DIR": folder}):
+            runner = lambda host, vm, script: flood
+            self.assertEqual(1, nightly.run_nightly("genbi", quotas={}, today="2026-12-17", logs=True, log_runner=runner))
+            note = json.loads(Path(folder, "nightly.json").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(note["log_errors"], 1)
+            self.assertEqual(0, nightly.run_nightly("genbi", quotas={}, today="2026-12-17", logs=True, log_runner=runner))
+            self.assertEqual(0, nightly.run_nightly("finops", quotas={}, today="2026-12-17"))
+            runs = json.loads(Path(folder, "nightly.json").read_text(encoding="utf-8"))["runs"]
+            self.assertEqual({"genbi", "finops"}, set(runs))
+
+    def test_a_product_without_corpus_entries_does_not_pretend(self):
+        self.assertEqual([], nightly.corpus_for("nosuchproduct"))
+        self.assertTrue(nightly.corpus_for("aisurveillance"))
+
+
 if __name__ == "__main__":
     unittest.main()

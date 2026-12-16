@@ -1,0 +1,13 @@
+{
+  "name": "aisurveillance",
+  "stack": "AI Surveillance: engine (Python) + NestJS/React product, compose room 'testing' on VM 115",
+  "host": "root@100.127.159.48",
+  "log_sources": [
+    {
+      "vm": 115,
+      "label": "AI Surveillance (testing room)",
+      "allow": []
+    }
+  ],
+  "status": "log checks only; no flows or live collector yet"
+}

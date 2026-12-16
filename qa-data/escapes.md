@@ -16,3 +16,4 @@ One row per bug a human found that our testing missed. Columns: bug id, which ch
 | GB-027 internal codes on screen | text lint (warn) | nothing read the screen as a first-time user | `text_lint.py`, corpus GB-027 |
 
 Agent false positives seen on the first live run (2026-12-15): the reviewer claimed GB-005 was still visible because a pop-up said "Expires in 17 hours" for a contract ending the next morning, which is correct; the "11/15/2026" date comes from the test VM's browser locale, not the product. Every agent finding needs a person (or a deterministic check) to confirm it before it is called a bug.
+| FO-001 / GB-022 / AS-001 database refusals in logs | log check (`--logs`) | nobody read the VM logs; the tests only looked at screens and API answers. FinOps was also silently never creating some jobs | `server_logs.py`, `logs.py`, `akhil qa PRODUCT --logs` |

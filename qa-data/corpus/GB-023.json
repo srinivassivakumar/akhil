@@ -9,7 +9,7 @@
     "LOG_JOB_ERROR"
   ],
   "skill": "stack_ops",
-  "status": "open-found-in-logs",
+  "status": "fixed-in-testing-room-20261215: jobs log one warning for a database outage (jobs already recovered on their next run); recheck with --logs",
   "bad": {
     "server_logs": [
       {

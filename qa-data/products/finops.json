@@ -1,12 +1,36 @@
 {
   "name": "finops",
   "stack": "FinOps 360 Connect: React web app, Node API and worker, Postgres (VM 113 rooms finops-demo and finops-prod; onboarding playground in FinOpsVersion1 on port 3100)",
-  "stack_skills": ["stack_react", "stack_node_api", "stack_data", "stack_ops"],
+  "stack_skills": [
+    "stack_react",
+    "stack_node_api",
+    "stack_data",
+    "stack_ops"
+  ],
   "rooms": {
-    "demo": {"host": "root@100.127.159.48", "vm": 113, "containers": ["finops-demo-web-1", "finops-demo-api-1", "finops-demo-worker-1", "finops-demo-postgres-1"]},
-    "production": {"note": "finops-prod-* is never touched by QA runs"}
+    "demo": {
+      "host": "root@100.127.159.48",
+      "vm": 113,
+      "containers": [
+        "finops-demo-web-1",
+        "finops-demo-api-1",
+        "finops-demo-worker-1",
+        "finops-demo-postgres-1"
+      ]
+    },
+    "production": {
+      "note": "finops-prod-* is never touched by QA runs"
+    }
   },
   "tester_guide": "C:/finops/Reference/FinOps360_Tester_Guide.pdf",
   "reset_after_testing": "C:/finops/Reference/reset-after-testing.ps1",
-  "status": "flows written from tester reports; no live collector yet"
+  "status": "flows written from tester reports; no live collector yet",
+  "host": "root@100.127.159.48",
+  "log_sources": [
+    {
+      "vm": 113,
+      "label": "FinOps (demo and production rooms)",
+      "allow": []
+    }
+  ]
 }
