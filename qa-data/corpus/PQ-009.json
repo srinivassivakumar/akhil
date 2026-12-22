@@ -1,0 +1,30 @@
+{
+  "id": "PQ-009",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Server logs",
+  "symptom": "Sign-in failed with a server error ('database is locked') after several Buying desk screens loaded at once; the lock stayed until the service restarted",
+  "expect": [
+    "LOG_UNHANDLED"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: the buying desk uses short-lived connections of its own (never the app's pooled ones) and takes a write lock up front so chain steps cannot collide; a concurrency test guards it",
+  "bad": {
+    "server_logs": [
+      {
+        "source": "unit:pa-server-testing",
+        "line": "Traceback (most recent call last):",
+        "count": 3
+      },
+      {
+        "source": "unit:pa-server-testing",
+        "line": "sqlite3.OperationalError: database is locked",
+        "count": 3
+      }
+    ]
+  },
+  "good": {
+    "server_logs": []
+  }
+}

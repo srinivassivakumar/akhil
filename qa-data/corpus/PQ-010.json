@@ -1,0 +1,33 @@
+{
+  "id": "PQ-010",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "AI answers",
+  "symptom": "Buying desk: the price was not read from a vendor reply that gave no currency sign ('Price: 410 per piece')",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: price patterns also match 'price/rate/cost' followed by a number, and a number followed by 'per piece/unit' or 'each'",
+  "bad": {
+    "golden": {
+      "question": "Read the reply: 'Price: 410 per piece. Delivery in 3-4 weeks.'",
+      "answer": "Price per unit: not found. Delivery: 28 days",
+      "required": [
+        "410"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Read the reply: 'Price: 410 per piece. Delivery in 3-4 weeks.'",
+      "answer": "Price per unit: 410. Delivery: 28 days",
+      "required": [
+        "410"
+      ],
+      "forbidden": []
+    }
+  }
+}
