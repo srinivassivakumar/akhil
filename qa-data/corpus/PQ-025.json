@@ -1,0 +1,33 @@
+{
+  "id": "PQ-025",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "UI",
+  "symptom": "Needs your attention listed the same warning many times (one 'ISO paper expires' line per test run), pushing the page down",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222",
+  "bad": {
+    "golden": {
+      "question": "How many times is 'Rapid Bearings: ISO paper expires in 10 days' shown on the Buying desk?",
+      "answer": "12 times, once for every duplicate",
+      "required": [
+        "merged"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "How many times is 'Rapid Bearings: ISO paper expires in 10 days' shown on the Buying desk?",
+      "answer": "Once: identical warnings are merged and the rest of a long list is one click away",
+      "required": [
+        "merged"
+      ],
+      "forbidden": []
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "PQ-024",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Real web vendor search with only a part number returned shops from anywhere (a Vietnamese directory first): the country setting only nudges the ranking",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222",
+  "bad": {
+    "golden": {
+      "question": "Which suppliers does the buying desk list first for 'Hydraulic hose 1 inch' when no city is given?",
+      "answer": "Viet Business Information And Technology Joint Stock Company (yellowpages.com.vn)",
+      "required": [
+        "Hindustan Rubber Products"
+      ],
+      "forbidden": [
+        "yellowpages.com.vn"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Which suppliers does the buying desk list first for 'Hydraulic hose 1 inch' when no city is given?",
+      "answer": "Indian suppliers, for example Hindustan Rubber Products, New Delhi",
+      "required": [
+        "Hindustan Rubber Products"
+      ],
+      "forbidden": []
+    }
+  }
+}

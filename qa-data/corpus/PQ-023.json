@@ -1,0 +1,33 @@
+{
+  "id": "PQ-023",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "UI",
+  "symptom": "Desktop app: the Vendor documents screen only watched a folder on the server, so vendor papers dropped in the app's folder on the PC were never sorted, and nothing was moved on the PC",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222",
+  "bad": {
+    "golden": {
+      "question": "Where does the desktop app put a quotation from Sharma Bearings that the user dropped in its Procurement folder?",
+      "answer": "Nowhere: it stays in Procurement; the screen only watches a server folder",
+      "required": [
+        "Vendors\\Sharma Bearings"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Where does the desktop app put a quotation from Sharma Bearings that the user dropped in its Procurement folder?",
+      "answer": "It is moved on the PC into Vendors\\Sharma Bearings, a folder the app makes with the vendor's name",
+      "required": [
+        "Vendors\\Sharma Bearings"
+      ],
+      "forbidden": []
+    }
+  }
+}
