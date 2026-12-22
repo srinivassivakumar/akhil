@@ -1,0 +1,33 @@
+{
+  "id": "PQ-019",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: a vendor with only a declaration (local, MSME, certificates) had no report card, and declared badges were hidden inside a collapsed card",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: vendors from declarations get a card and the badges show on the visible line",
+  "bad": {
+    "lists": [
+      {
+        "name": "Vendor report cards for a vendor with only a declaration",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "Vendor report cards for a vendor with only a declaration",
+        "expected_nonempty": true,
+        "items": [
+          "Close MSME Co: Self-declared (not verified): MSME, ISO 14001"
+        ]
+      }
+    ]
+  }
+}

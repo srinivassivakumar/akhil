@@ -1,0 +1,33 @@
+{
+  "id": "PQ-018",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: replacing a shared link with a new one stopped the old link without writing that into the purchase's record",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: replacing a link records that the old one was stopped",
+  "bad": {
+    "golden": {
+      "question": "Steps saved after the buyer made a second link",
+      "answer": "need, shared, shared",
+      "required": [
+        "share_stopped"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Steps saved after the buyer made a second link",
+      "answer": "need, shared, share_stopped, shared",
+      "required": [
+        "share_stopped"
+      ],
+      "forbidden": []
+    }
+  }
+}
