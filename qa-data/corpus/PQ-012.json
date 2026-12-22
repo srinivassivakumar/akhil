@@ -1,0 +1,31 @@
+{
+  "id": "PQ-012",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Controls",
+  "symptom": "Buying desk: the 'Order from' choice stayed on the first vendor who had quoted after a cheaper vendor quoted, and a typed reason was wiped by a background refresh",
+  "expect": [
+    "SELECTOR_STALE"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: the default follows the cheapest true price until the buyer picks one; only switching purchase clears the form",
+  "bad": {
+    "selectors": [
+      {
+        "control": "Order from (default after a cheaper quote arrived)",
+        "before": "Sharma Bearings",
+        "after": "Sharma Bearings"
+      }
+    ]
+  },
+  "good": {
+    "selectors": [
+      {
+        "control": "Order from (default after a cheaper quote arrived)",
+        "before": "Sharma Bearings",
+        "after": "Patel Traders"
+      }
+    ]
+  }
+}

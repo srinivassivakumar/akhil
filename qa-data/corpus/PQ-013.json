@@ -1,0 +1,35 @@
+{
+  "id": "PQ-013",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: a file the buyer had already filed under a vendor was filed a second time under 'Needs a look' when uploaded again",
+  "expect": [
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: identical file contents are recognised across all vendors and kept once",
+  "bad": {
+    "golden": {
+      "question": "Upload the same brochure again after filing it under Gupta Works",
+      "answer": "brochure.txt: needs a look, filed under Needs a look",
+      "required": [],
+      "forbidden": [
+        "needs a look"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Upload the same brochure again after filing it under Gupta Works",
+      "answer": "brochure.txt: already filed under Gupta Works",
+      "required": [
+        "already filed"
+      ],
+      "forbidden": [
+        "needs a look"
+      ]
+    }
+  }
+}

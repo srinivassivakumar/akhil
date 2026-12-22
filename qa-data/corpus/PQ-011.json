@@ -1,0 +1,33 @@
+{
+  "id": "PQ-011",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: a purchase started in the first second after opening the page vanished when the purchase list arrived late and replaced the screen's list",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: the late list is merged with what is already on screen, never replaces it",
+  "bad": {
+    "lists": [
+      {
+        "name": "Purchases (after starting a new one)",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "Purchases (after starting a new one)",
+        "expected_nonempty": true,
+        "items": [
+          "Ball bearing 6204"
+        ]
+      }
+    ]
+  }
+}
