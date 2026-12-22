@@ -1,0 +1,33 @@
+{
+  "id": "PQ-017",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: a PDF made by common tools gave no text at all, so the contract reference could not be found and a signed contract was refused",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: the PDF text reader handles the ASCII85 wrapper and a stream that ends with no line break",
+  "bad": {
+    "golden": {
+      "question": "Find the contract reference in the signed PDF",
+      "answer": "(no text found)",
+      "required": [
+        "PQC-"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Find the contract reference in the signed PDF",
+      "answer": "Contract reference: PQC-2-46AA8281",
+      "required": [
+        "PQC-"
+      ],
+      "forbidden": []
+    }
+  }
+}

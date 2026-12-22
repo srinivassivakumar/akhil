@@ -1,0 +1,33 @@
+{
+  "id": "PQ-016",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: on a contract signed by two people, the second signature was reported under the first signer's name",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: the signer name is read from the nearest signature block",
+  "bad": {
+    "golden": {
+      "question": "Who signed the contract (two digital signatures)?",
+      "answer": "Signed by Asha Mehta and Asha Mehta",
+      "required": [
+        "Rakesh Patel"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Who signed the contract (two digital signatures)?",
+      "answer": "Signed by Asha Mehta and Rakesh Patel",
+      "required": [
+        "Rakesh Patel"
+      ],
+      "forbidden": []
+    }
+  }
+}
