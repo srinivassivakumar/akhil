@@ -1,0 +1,33 @@
+{
+  "id": "PQ-014",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Text",
+  "symptom": "Buying desk: the 'what your history says' card showed 'Not enough history to say' for a vendor without saying which vendor it was about",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: every prediction line names the vendor it is about",
+  "bad": {
+    "golden": {
+      "question": "Late-delivery line for a vendor with too little history",
+      "answer": "Not enough history to say: 2 past orders with dates, and at least 5 are needed.",
+      "required": [
+        "Patel Traders"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Late-delivery line for a vendor with too little history",
+      "answer": "For Patel Traders there is not enough history to say: 2 past orders with dates, and at least 5 are needed.",
+      "required": [
+        "Patel Traders"
+      ],
+      "forbidden": []
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "PQ-015",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: a vendor who had only quoted (no past orders) had no report card, so a warning sign on their quote (payment in advance) could not be shown",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: vendors from this buyer's saved quotes get a card too",
+  "bad": {
+    "lists": [
+      {
+        "name": "Vendor report cards for a vendor who has only quoted",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "Vendor report cards for a vendor who has only quoted",
+        "expected_nonempty": true,
+        "items": [
+          "Kumar Industries"
+        ]
+      }
+    ]
+  }
+}
