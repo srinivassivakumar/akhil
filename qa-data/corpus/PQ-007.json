@@ -1,0 +1,34 @@
+{
+  "id": "PQ-007",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "AI answers",
+  "symptom": "Buying desk: 'New vendors to try' stayed empty because the AI model repeated the answer format back instead of answering",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: no schema sent to the model, an example answer shown instead, replies without content asked again; log line names what the model returned",
+  "bad": {
+    "lists": [
+      {
+        "name": "New vendors to try",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "New vendors to try",
+        "expected_nonempty": true,
+        "items": [
+          "Machinery dealers",
+          "Industrial equipment manufacturers"
+        ]
+      }
+    ]
+  }
+}

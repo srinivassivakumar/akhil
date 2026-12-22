@@ -1,0 +1,35 @@
+{
+  "id": "PQ-008",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "AI answers",
+  "symptom": "Buying desk: the supplier ideas for a hydraulic press repeated the example from the prompt as if it were an answer",
+  "expect": [
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: an answer equal to the prompt example is dropped unless the item matches it",
+  "bad": {
+    "golden": {
+      "question": "Which kinds of supplier for a hydraulic press?",
+      "answer": "Safety footwear makers: make steel-toe shoes in bulk for factories",
+      "required": [],
+      "forbidden": [
+        "safety footwear"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Which kinds of supplier for a hydraulic press?",
+      "answer": "Machinery dealers: stock hydraulic presses",
+      "required": [
+        "hydraulic press"
+      ],
+      "forbidden": [
+        "safety footwear"
+      ]
+    }
+  }
+}
