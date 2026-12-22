@@ -1,0 +1,31 @@
+{
+  "id": "PQ-020",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: after switching to another purchase, the slow vendor answer of the purchase just left arrived late and replaced the new purchase's vendor list",
+  "expect": [
+    "SELECTOR_STALE"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: an answer for a purchase the buyer has left is ignored",
+  "bad": {
+    "selectors": [
+      {
+        "control": "New vendors to try (after switching purchase)",
+        "before": "NBC Bearings (old purchase)",
+        "after": "NBC Bearings (old purchase)"
+      }
+    ]
+  },
+  "good": {
+    "selectors": [
+      {
+        "control": "New vendors to try (after switching purchase)",
+        "before": "NBC Bearings (old purchase)",
+        "after": "GNU Project (this purchase)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "PQ-022",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Buying desk: the MSME payment limit and GST rate checks used the vendor's FIRST quote, so a revised payment term (Net 60) was ignored",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261222: checks read the vendor's latest quote",
+  "bad": {
+    "golden": {
+      "question": "MSME payment date for a vendor who revised its terms to Net 60 (capped at 45 days)",
+      "answer": "Pay by 2027-01-20: 15 days after the goods were accepted",
+      "required": [
+        "2027-02-19"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "MSME payment date for a vendor who revised its terms to Net 60 (capped at 45 days)",
+      "answer": "Pay by 2027-02-19: 45 days after the goods were accepted",
+      "required": [
+        "2027-02-19"
+      ],
+      "forbidden": []
+    }
+  }
+}

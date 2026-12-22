@@ -1,0 +1,33 @@
+{
+  "id": "PQ-021",
+  "date": "2026-12-22",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Text",
+  "symptom": "Buying desk: a company whose website refused automatic reading was shown as 'not found on their pages', which wrongly suggests it has no contacts",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261222: a refused site is said to have refused; the product does not try to get round bot protection",
+  "bad": {
+    "golden": {
+      "question": "What does the vendor card say for a site that refused automatic reading?",
+      "answer": "Phone: not found on their pages. Email: not found on their pages.",
+      "required": [
+        "did not let us read"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does the vendor card say for a site that refused automatic reading?",
+      "answer": "Their website did not let us read it automatically. Open the website to find their contact details.",
+      "required": [
+        "did not let us read"
+      ],
+      "forbidden": []
+    }
+  }
+}
