@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import subprocess
 from typing import Callable
 
@@ -21,6 +22,12 @@ for c in $(docker ps --format '{{.Names}}' 2>/dev/null); do
 done
 journalctl -p err --since "%(since_words)s" --no-pager -q 2>/dev/null | head -2000 | sed "s#^#journal\t#"
 """
+
+# Services that run under systemd (no Docker), e.g. ProcureIQ's pa-server. Read with journalctl -u, read-only.
+UNIT_SCRIPT = r"""
+journalctl -u %(unit)s --since "%(since_words)s" --no-pager -q -o cat 2>/dev/null | grep -iE 'error|exception|traceback|fatal|unhandled|econn|timed? ?out|failed' | head -4000 | sed "s#^#unit:%(unit)s	#"
+"""
+UNIT_NAME = re.compile(r"^[A-Za-z0-9_.@-]{1,80}$")
 
 Runner = Callable[[str, int, str], str]
 
@@ -48,9 +55,19 @@ def words_for(since: str) -> str:
     return "24 hours ago"
 
 
-def collect(host: str, vm: int, since: str = "24h", runner: Runner = ssh_runner) -> dict:
+def unit_script(units, since: str) -> str:
+    """Journal reads for systemd services; names are checked so nothing but a unit name reaches the shell."""
+    names = [u[:-8] if u.endswith(".service") else u for u in units]
+    bad = [u for u in names if not UNIT_NAME.match(u)]
+    if bad:
+        raise ValueError(f"not a service name: {bad[0]!r}")
+    return "".join(UNIT_SCRIPT % {"unit": u, "since_words": words_for(since)} for u in names)
+
+
+def collect(host: str, vm: int, since: str = "24h", runner: Runner = ssh_runner, units=()) -> dict:
     """One snapshot for one VM: every distinct error-like log line with how many times it appeared."""
-    text = runner(host, vm, REMOTE_SCRIPT % {"since": since, "since_words": words_for(since)})
+    script = REMOTE_SCRIPT % {"since": since, "since_words": words_for(since)} + unit_script(units, since)
+    text = runner(host, vm, script)
     by_source: dict[str, list[str]] = {}
     for line in text.splitlines():
         source, _, rest = line.partition("\t")
@@ -70,7 +87,7 @@ def check_vm_logs(product: dict, since: str = "24h", runner: Runner = ssh_runner
     for source in product.get("log_sources", []):
         vm = int(source["vm"])
         try:
-            snapshot = collect(host, vm, since, runner)
+            snapshot = collect(host, vm, since, runner, source.get("units", []))
         except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
             notes.append(f"VM {vm}: {exc}")
             continue

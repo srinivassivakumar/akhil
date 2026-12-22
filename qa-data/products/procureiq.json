@@ -28,6 +28,7 @@
     {
       "vm": 110,
       "label": "ProcureIQ",
+      "units": ["pa-server", "pa-server-testing", "pa-server-pilot", "pa-bedrock"],
       "allow": []
     }
   ]

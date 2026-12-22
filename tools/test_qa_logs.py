@@ -46,6 +46,21 @@ class LogCollectionTests(unittest.TestCase):
         for word in ("rm ", "docker restart", "docker stop", "kill", "systemctl", "psql", ">>"):
             self.assertNotIn(word, script)
 
+    def test_systemd_units_are_read_and_names_are_checked(self):
+        seen = []
+        logs.collect("h", 110, "24h", runner=lambda host, vm, script: seen.append(script) or "", units=["pa-server.service"])
+        self.assertIn("journalctl -u pa-server ", seen[0])
+        self.assertIn("traceback", seen[0])
+        with self.assertRaises(ValueError):
+            logs.unit_script(["x; rm -rf /"], "24h")
+        for word in ("rm ", "systemctl", "kill", ">>"):
+            self.assertNotIn(word, logs.unit_script(["pa-server"], "24h"))
+
+    def test_unit_lines_become_a_source(self):
+        text = "unit:pa-server" + chr(9) + "Traceback (most recent call last):"
+        snap = logs.collect("h", 110, runner=lambda h, v, s: text, units=["pa-server"])
+        self.assertEqual("unit:pa-server", snap["server_logs"][0]["source"])
+
 
 if __name__ == "__main__":
     unittest.main()
