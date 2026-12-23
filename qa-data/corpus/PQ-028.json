@@ -1,0 +1,35 @@
+{
+  "id": "PQ-028",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Setup",
+  "symptom": "The app's profile address only existed on Tailscale, so a Windows PC on the office network showed a blank window for ever",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does the downloaded app show on a PC that is on the office network but not on Tailscale?",
+      "answer": "A blank window that never loads",
+      "required": [
+        "sign-in page"
+      ],
+      "forbidden": [
+        "blank window"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does the downloaded app show on a PC that is on the office network but not on Tailscale?",
+      "answer": "The sign-in page, because the same address also answers on the office network",
+      "required": [
+        "sign-in page"
+      ],
+      "forbidden": []
+    }
+  }
+}

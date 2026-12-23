@@ -1,0 +1,33 @@
+{
+  "id": "PQ-026",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "A new customer's papers from organisations not yet on their vendor list all went to Needs a look: nothing was sorted into vendor folders",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "Where does a quotation headed KAVERI HYDRAULICS PVT LTD go for a customer with no vendor history?",
+      "answer": "Needs a look, with no folder for the organisation",
+      "required": [
+        "Kaveri Hydraulics Pvt Ltd"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Where does a quotation headed KAVERI HYDRAULICS PVT LTD go for a customer with no vendor history?",
+      "answer": "A new folder Kaveri Hydraulics Pvt Ltd, made from the letterhead",
+      "required": [
+        "Kaveri Hydraulics Pvt Ltd"
+      ],
+      "forbidden": []
+    }
+  }
+}

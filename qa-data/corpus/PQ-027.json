@@ -1,0 +1,35 @@
+{
+  "id": "PQ-027",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Setup",
+  "symptom": "The download link in the trial email said 'App not available yet': the testing room had no app file and was set to use prod's download bucket",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does a new trial user get when they open the download link in the demo?",
+      "answer": "App not available yet (503)",
+      "required": [
+        "personal app"
+      ],
+      "forbidden": [
+        "App not available yet"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does a new trial user get when they open the download link in the demo?",
+      "answer": "The personal app file (about 109 MB) with the user's profile attached",
+      "required": [
+        "personal app"
+      ],
+      "forbidden": []
+    }
+  }
+}

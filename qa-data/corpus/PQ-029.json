@@ -1,0 +1,33 @@
+{
+  "id": "PQ-029",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "UI",
+  "symptom": "A free-trial customer was never shown how many days of the trial were left",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does the header of a trial customer show about the trial?",
+      "answer": "Nothing about the trial",
+      "required": [
+        "days left"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does the header of a trial customer show about the trial?",
+      "answer": "Free trial: 14 days left",
+      "required": [
+        "days left"
+      ],
+      "forbidden": []
+    }
+  }
+}
