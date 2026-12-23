@@ -1,0 +1,35 @@
+{
+  "id": "PQ-034",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "UI",
+  "symptom": "The demo guide claimed Ask answers any question; the Ask tab only answers its three example questions and says Sorry, I cannot answer that from your files for others",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does the Ask tab answer to the question 'Which supplier has the most problems?'",
+      "answer": "A ranked list of suppliers",
+      "required": [
+        "cannot answer"
+      ],
+      "forbidden": [
+        "A ranked list"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does the Ask tab answer to the question 'Which supplier has the most problems?'",
+      "answer": "Sorry, I cannot answer that from your files. Try one of these questions.",
+      "required": [
+        "cannot answer"
+      ],
+      "forbidden": []
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "PQ-033",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Pressing Review findings through the AWS front door could fail with 504 'The server had a problem': the request first ran a live AI health check that, when the AI is busy, outlasts the front door's 30 seconds",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does a user see when they press Review findings while the AI service is busy and the page is reached through the public address?",
+      "answer": "The server had a problem (a 504 after about 40 seconds)",
+      "required": [
+        "remembered"
+      ],
+      "forbidden": [
+        "The server had a problem"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does a user see when they press Review findings while the AI service is busy and the page is reached through the public address?",
+      "answer": "The review starts: a good AI check is remembered for 90 seconds, so only a first press can be slow",
+      "required": [
+        "remembered"
+      ],
+      "forbidden": []
+    }
+  }
+}
