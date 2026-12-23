@@ -1,0 +1,35 @@
+{
+  "id": "PQ-031",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "UI",
+  "symptom": "Desktop app: on a PC with no graphics driver the window stayed white until something forced a redraw",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does the app window show once the page has loaded on a PC with no graphics driver?",
+      "answer": "A white window until the user touches it",
+      "required": [
+        "sign-in page"
+      ],
+      "forbidden": [
+        "white window"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does the app window show once the page has loaded on a PC with no graphics driver?",
+      "answer": "The sign-in page, drawn by itself",
+      "required": [
+        "sign-in page"
+      ],
+      "forbidden": []
+    }
+  }
+}

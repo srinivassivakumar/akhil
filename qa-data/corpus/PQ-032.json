@@ -1,0 +1,35 @@
+{
+  "id": "PQ-032",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "Data",
+  "symptom": "Sign-up and wrong-password limits counted everybody behind Tailscale Funnel as one visitor (prod too): twenty sign-ups an hour for everyone together",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "How many sign-ups an hour can each visitor make when they come through the public address?",
+      "answer": "Twenty in total, shared by everyone",
+      "required": [
+        "per visitor"
+      ],
+      "forbidden": [
+        "shared by everyone"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "How many sign-ups an hour can each visitor make when they come through the public address?",
+      "answer": "Twenty per visitor, counted by the visitor's real address",
+      "required": [
+        "per visitor"
+      ],
+      "forbidden": []
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "PQ-030",
+  "date": "2026-12-23",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing",
+  "category": "UI",
+  "symptom": "Desktop app: on a fresh install it waited for clearing its saved cache, which never returned, so the window stayed blank for good until the app was closed and opened again",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261223",
+  "bad": {
+    "golden": {
+      "question": "What does a new customer see when the app starts for the first time on a fresh install?",
+      "answer": "A blank window that never loads",
+      "required": [
+        "sign-in page"
+      ],
+      "forbidden": [
+        "blank window"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does a new customer see when the app starts for the first time on a fresh install?",
+      "answer": "A Starting screen, then the sign-in page, by itself",
+      "required": [
+        "sign-in page"
+      ],
+      "forbidden": []
+    }
+  }
+}
