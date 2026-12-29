@@ -1,0 +1,48 @@
+{
+  "id": "PQ-039",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "AI",
+  "symptom": "INV-2010 got different reasons in different places: Do not pay gave the bank account change and the second copy, Ask gave only one",
+  "expect": [
+    "FACTS_DIFFER"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261224: Ask uses the same reasons as Do not pay",
+  "bad": {
+    "variants": [
+      {
+        "question": "Do not pay: INV-2010",
+        "facts": [
+          "bank account changed",
+          "second copy of the bill"
+        ]
+      },
+      {
+        "question": "Ask: Why is INV-2010 on hold?",
+        "facts": [
+          "bank account changed"
+        ]
+      }
+    ]
+  },
+  "good": {
+    "variants": [
+      {
+        "question": "Do not pay: INV-2010",
+        "facts": [
+          "bank account changed",
+          "second copy of the bill"
+        ]
+      },
+      {
+        "question": "Ask: Why is INV-2010 on hold?",
+        "facts": [
+          "bank account changed",
+          "second copy of the bill"
+        ]
+      }
+    ]
+  }
+}

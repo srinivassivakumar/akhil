@@ -1,0 +1,35 @@
+{
+  "id": "PQ-044",
+  "date": "2026-12-28",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-28)",
+  "category": "UI",
+  "symptom": "Admin: the tab said 'Paid Users (0)' but listed one row (the admin's own account) with no actions, so it looked like a paid user had lost its buttons",
+  "expect": [
+    "COUNT_NAMES_MISMATCH"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261228: admin not listed; empty state says where the actions appear",
+  "bad": {
+    "answers": [
+      {
+        "question": "Admin page: Paid Users tab",
+        "text": "Paid Users (0), one row: Platform Admin, no actions",
+        "count": 0,
+        "names": [
+          "Platform Admin"
+        ]
+      }
+    ]
+  },
+  "good": {
+    "answers": [
+      {
+        "question": "Admin page: Paid Users tab",
+        "text": "Paid Users (0). No paid users yet ...",
+        "count": 0,
+        "names": []
+      }
+    ]
+  }
+}

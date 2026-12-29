@@ -1,0 +1,38 @@
+{
+  "id": "PQ-035",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "UI",
+  "symptom": "Desktop app: Vendor documents showed an 'Add documents' upload box, although in the app papers go in only through the Procurement folder",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261224",
+  "bad": {
+    "golden": {
+      "question": "What does Vendor documents show inside the desktop app?",
+      "answer": "An Add documents box to pick files",
+      "required": [
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "Add documents"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What does Vendor documents show inside the desktop app?",
+      "answer": "A note: put your papers in the Procurement folder of this app; they are filed by vendor by themselves",
+      "required": [
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "Add documents"
+      ]
+    }
+  }
+}

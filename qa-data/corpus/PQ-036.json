@@ -1,0 +1,37 @@
+{
+  "id": "PQ-036",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "AI",
+  "symptom": "Ask: 'Which quotes differ by 7% and 9%?' did not give the RFQ-5001 answer (Bharani 7% and Chetana 9% higher than Aarohi Steels)",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261224",
+  "bad": {
+    "golden": {
+      "question": "Ask: Which quotes differ by 7% and 9%?",
+      "answer": "An answer that named neither the request for quotes nor the two sellers",
+      "required": [
+        "RFQ-5001",
+        "Bharani",
+        "Chetana"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Ask: Which quotes differ by 7% and 9%?",
+      "answer": "RFQ-5001 (STEEL): Bharani Fasteners quoted 7% higher than Aarohi Steels, and Chetana Industrial Supplies 9% higher",
+      "required": [
+        "RFQ-5001",
+        "Bharani",
+        "Chetana"
+      ],
+      "forbidden": []
+    }
+  }
+}

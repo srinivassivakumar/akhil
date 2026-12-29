@@ -1,0 +1,33 @@
+{
+  "id": "PQ-042",
+  "date": "2026-12-28",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-28)",
+  "category": "UI",
+  "symptom": "Buying desk: a seller ticked after the quote-request date was saved never showed under 'Still waiting for'; the tick was only on screen and the replies card loaded once",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261228: note + 'Update my quote request', replies reload when the chain grows",
+  "bad": {
+    "lists": [
+      {
+        "name": "Still waiting for (after ticking Bharani Fasteners once the date was saved)",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "Still waiting for (after ticking Bharani Fasteners once the date was saved)",
+        "expected_nonempty": true,
+        "items": [
+          "Bharani Fasteners Pvt Ltd"
+        ]
+      }
+    ]
+  }
+}

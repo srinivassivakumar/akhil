@@ -1,0 +1,70 @@
+{
+  "id": "PQ-038",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "Data",
+  "symptom": "INV-2022 (a bill with no purchase order) was on Do not pay but had no card under Problems",
+  "expect": [
+    "VIEWS_DIFFER"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261224: every bill on Do not pay has a Problems card",
+  "bad": {
+    "hierarchy_views": {
+      "same_for_all": true,
+      "nodes": {
+        "Do not pay": [
+          "INV-2003",
+          "INV-2005",
+          "INV-2007",
+          "INV-2010",
+          "INV-2010-DUP",
+          "INV-2012",
+          "INV-2016",
+          "INV-2019",
+          "INV-2022"
+        ],
+        "Problems": [
+          "INV-2003",
+          "INV-2005",
+          "INV-2007",
+          "INV-2010",
+          "INV-2010-DUP",
+          "INV-2012",
+          "INV-2016",
+          "INV-2019"
+        ]
+      }
+    }
+  },
+  "good": {
+    "hierarchy_views": {
+      "same_for_all": true,
+      "nodes": {
+        "Do not pay": [
+          "INV-2003",
+          "INV-2005",
+          "INV-2007",
+          "INV-2010",
+          "INV-2010-DUP",
+          "INV-2012",
+          "INV-2016",
+          "INV-2019",
+          "INV-2022"
+        ],
+        "Problems": [
+          "INV-2003",
+          "INV-2005",
+          "INV-2007",
+          "INV-2010",
+          "INV-2010-DUP",
+          "INV-2012",
+          "INV-2016",
+          "INV-2019",
+          "INV-2022"
+        ]
+      }
+    }
+  }
+}

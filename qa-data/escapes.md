@@ -14,6 +14,16 @@ One row per bug a human found that our testing missed. Columns: bug id, which ch
 | GB-025 mixed digit grouping | number-style check | the chart was fixed to Lakhs but the AI sentence and a table still used international grouping; no check compared styles on one screen | `plausibility.py`, corpus GB-025 |
 | GB-026 refusal depends on wording | question-variants check | each AI question was tried in one wording only | `invariants.py`, collector asks three wordings, corpus GB-026 |
 | GB-027 internal codes on screen | text lint (warn) | nothing read the screen as a first-time user | `text_lint.py`, corpus GB-027 |
+| PQ-035 upload box in the app | golden answer for the app's Vendor documents | browser tests used the server edition, where the box is allowed; nobody looked in the real .exe | corpus PQ-035; real-app test full_demo.mjs D4 |
+| PQ-036 Ask 7%/9% quotes | golden answer with RFQ-5001 and both sellers | Ask was tested with its example questions only, not the tester's own wording | corpus PQ-036; full_demo.mjs E7 |
+| PQ-037 122 of 122 reviewed with a failure | reviewed count must equal reviews that finished | tests ran with a healthy AI; no test made one review fail | corpus PQ-037; backend test_bug_report_2026_12_24.py (real Bedrock) |
+| PQ-038 INV-2022 missing from Problems | same bills in Do not pay and Problems | each tab was checked alone, never against the other | corpus PQ-038; full_demo.mjs E4 |
+| PQ-039 INV-2010 different reasons | same facts in Do not pay and Ask | Ask answers were checked for numbers, not compared with the other tabs | corpus PQ-039; full_demo.mjs E7 |
+| PQ-040 vendor-said looked unsaved | the saved row must be listed | the test read the database, not the screen | corpus PQ-040; full_demo.mjs C35 |
+| PQ-041 calendar button did nothing | click-effect check | the test account always had dates to come, so the empty case never ran | corpus PQ-041; full_demo.mjs C29 (before and after a paper) |
+| PQ-042 Still waiting for missing | list must name the seller ticked after the date | the test ticked sellers only before writing the request, in guide order | corpus PQ-042; full_demo.mjs C8b (BUG2=1) |
+| PQ-043 attention list not live | selector-stale check | the test reloaded the page before checking, which hid the bug | corpus PQ-043; reload removed from full_demo.mjs C32 |
+| PQ-044 Paid Users (0) with a row | count equals names | the admin tab was only checked with paid customers in it, never empty | corpus PQ-044; room_empty_check.mjs |
 
 Agent false positives seen on the first live run (2026-12-15): the reviewer claimed GB-005 was still visible because a pop-up said "Expires in 17 hours" for a contract ending the next morning, which is correct; the "11/15/2026" date comes from the test VM's browser locale, not the product. Every agent finding needs a person (or a deterministic check) to confirm it before it is called a bug.
 | FO-001 / GB-022 / AS-001 database refusals in logs | log check (`--logs`) | nobody read the VM logs; the tests only looked at screens and API answers. FinOps was also silently never creating some jobs | `server_logs.py`, `logs.py`, `akhil qa PRODUCT --logs` |

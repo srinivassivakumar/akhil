@@ -1,0 +1,31 @@
+{
+  "id": "PQ-043",
+  "date": "2026-12-28",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-28)",
+  "category": "UI",
+  "symptom": "Buying desk: after adding an ISO paper, 'Needs your attention' did not show 'ISO paper expires in 10 days' until the user left the page and came back",
+  "expect": [
+    "SELECTOR_STALE"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261228: the papers card tells the page, which reloads the list",
+  "bad": {
+    "selectors": [
+      {
+        "control": "Needs your attention (after Add this paper)",
+        "before": "Payment of 31,180.96 to Sharma Bearings due 2027-01-27",
+        "after": "Payment of 31,180.96 to Sharma Bearings due 2027-01-27"
+      }
+    ]
+  },
+  "good": {
+    "selectors": [
+      {
+        "control": "Needs your attention (after Add this paper)",
+        "before": "Payment of 31,180.96 to Sharma Bearings due 2027-01-27",
+        "after": "Sharma Bearings: ISO paper expires in 10 days"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "PQ-037",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "Data",
+  "symptom": "Report: 'Bedrock review complete. 122 of 122 reviewed' while one finding's AI review had failed",
+  "expect": [
+    "SUM_MISMATCH"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261224: says not finished, names what could not be reviewed, Try again",
+  "bad": {
+    "tables": [
+      {
+        "name": "Bedrock review: findings reviewed (shown 122, actually reviewed 121)",
+        "parts": [
+          121
+        ],
+        "total": 122
+      }
+    ]
+  },
+  "good": {
+    "tables": [
+      {
+        "name": "Bedrock review: not finished, 121 of 122 reviewed, 1 could not be reviewed",
+        "parts": [
+          121
+        ],
+        "total": 121
+      }
+    ]
+  }
+}

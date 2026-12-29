@@ -1,0 +1,37 @@
+{
+  "id": "PQ-041",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "UI",
+  "symptom": "Buying desk: 'Download my dates (calendar file)' seemed to do nothing when no dates were still to come",
+  "expect": [
+    "CLICK_NO_EFFECT"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261228: plain note 'No calendar file yet: there are no dates still to come'",
+  "bad": {
+    "clicks": [
+      {
+        "target": "Download my dates (calendar file)",
+        "dom_changed": false,
+        "requests": 0,
+        "navigated": false,
+        "text_changed": false,
+        "error_shown": false
+      }
+    ]
+  },
+  "good": {
+    "clicks": [
+      {
+        "target": "Download my dates (calendar file)",
+        "dom_changed": true,
+        "requests": 1,
+        "navigated": false,
+        "text_changed": true,
+        "error_shown": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "PQ-040",
+  "date": "2026-12-24",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-24)",
+  "category": "UI",
+  "symptom": "Buying desk: 'Record what the vendor said' emptied the form and nothing else showed, so it looked as if nothing was saved",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261224: 'Recorded what <vendor> said' and the row is listed",
+  "bad": {
+    "lists": [
+      {
+        "name": "What vendors say about themselves (after Record what the vendor said)",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "What vendors say about themselves (after Record what the vendor said)",
+        "expected_nonempty": true,
+        "items": [
+          "Sharma Bearings"
+        ]
+      }
+    ]
+  }
+}
