@@ -1,0 +1,38 @@
+{
+  "id": "PQ-046",
+  "date": "2026-12-29",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-29)",
+  "category": "UI",
+  "symptom": "Vendor replies: 'Or open a text file' opened any file on the computer; files must come only from the app's own ProqureIQ Files folder (and may be text, Word or PDF)",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261229: a list of papers filed through the Procurement folder",
+  "bad": {
+    "golden": {
+      "question": "Inside the desktop app, where can a vendor's reply file come from in Vendor replies?",
+      "answer": "Choose File: any file on the computer",
+      "required": [
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "any file on the computer"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Inside the desktop app, where can a vendor's reply file come from in Vendor replies?",
+      "answer": "Only papers put in the Procurement folder of ProqureIQ Files: text, Word or PDF",
+      "required": [
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "any file on the computer"
+      ]
+    }
+  }
+}

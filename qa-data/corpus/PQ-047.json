@@ -1,0 +1,38 @@
+{
+  "id": "PQ-047",
+  "date": "2026-12-29",
+  "product": "ProcureIQ",
+  "reporter": "Found in testing (same cause as PQ-046)",
+  "category": "UI",
+  "symptom": "Contract step: 'The signed copy (PDF)' opened any file on the computer, the same open-any-file box as PQ-046",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261229: a list of PDF papers filed through the Procurement folder",
+  "bad": {
+    "golden": {
+      "question": "Inside the desktop app, where can the contract's signed copy come from?",
+      "answer": "Choose File: any file on the computer",
+      "required": [
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "any file on the computer"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Inside the desktop app, where can the contract's signed copy come from?",
+      "answer": "Only PDF papers put in the Procurement folder of ProqureIQ Files",
+      "required": [
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "any file on the computer"
+      ]
+    }
+  }
+}

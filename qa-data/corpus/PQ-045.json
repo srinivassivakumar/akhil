@@ -1,0 +1,33 @@
+{
+  "id": "PQ-045",
+  "date": "2026-12-29",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 2026-12-29)",
+  "category": "Data",
+  "symptom": "Suppliers on the big test showed only grades A to C: at most two problem kinds were counted, so Dhanvi Coatings (repeated bill, bank change, likely fake business, short delivery) got C",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_data",
+  "status": "fixed-in-testing-room-20261229: each kind of problem counts once",
+  "bad": {
+    "golden": {
+      "question": "On the big test, what grade does Dhanvi Coatings get under Suppliers?",
+      "answer": "C, Needs attention",
+      "required": [
+        "Problem supplier"
+      ],
+      "forbidden": []
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "On the big test, what grade does Dhanvi Coatings get under Suppliers?",
+      "answer": "D, Problem supplier: short delivery, bill INV-2011 repeats INV-2010, bank account changed, almost every bill number came to you",
+      "required": [
+        "Problem supplier"
+      ],
+      "forbidden": []
+    }
+  }
+}
