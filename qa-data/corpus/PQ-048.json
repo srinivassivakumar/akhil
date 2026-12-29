@@ -1,0 +1,40 @@
+{
+  "id": "PQ-048",
+  "date": "2026-12-29",
+  "product": "ProcureIQ",
+  "reporter": "Owner (photo of the tester's screen, 2026-12-29)",
+  "category": "UI",
+  "symptom": "Vendor replies (and the signed copy): after the fix for PQ-046/047 the only way in was a greyed-out list saying 'No papers yet', with no button; a tester could not add a reply file at all",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261229: 'Choose a file' button that accepts only files whose SHA-256 matches a paper filed through the Procurement folder; the folder path is shown (commit d43ae51)",
+  "bad": {
+    "golden": {
+      "question": "In Vendor replies, the list says 'No papers yet'. How does a tester add a reply file?",
+      "answer": "There is no way on this screen: the list is greyed out and there is no button",
+      "required": [
+        "Choose a file",
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "no way"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "In Vendor replies, the list says 'No papers yet'. How does a tester add a reply file?",
+      "answer": "Copy it into the Procurement folder shown on the screen, then pick it in the list or press Choose a file and pick it there; a file from anywhere else is refused with a message saying where to copy it",
+      "required": [
+        "Choose a file",
+        "Procurement folder"
+      ],
+      "forbidden": [
+        "no way"
+      ]
+    }
+  }
+}
