@@ -1,0 +1,40 @@
+{
+  "id": "PQ-049",
+  "date": "2026-12-29",
+  "product": "ProcureIQ",
+  "reporter": "Tester (bug report 4, 2026-12-29)",
+  "category": "UI",
+  "symptom": "Vendor replies: after a file was refused ('has not come through your Procurement folder'), the red line stayed even after papers were added the right way through the Procurement folder; it went only after leaving the Buying desk and coming back",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261229: the refusal clears when papers arrive or one is picked from the list; the refused file is chosen when it arrives (commit 13fb46f)",
+  "bad": {
+    "golden": {
+      "question": "A file was refused in Vendor replies. The tester then copies it into the Procurement folder and stays on the page. What does the screen show?",
+      "answer": "The red 'has not come through your Procurement folder' line is still there until the tester leaves the Buying desk",
+      "required": [
+        "goes away",
+        "chosen in the list"
+      ],
+      "forbidden": [
+        "still there"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A file was refused in Vendor replies. The tester then copies it into the Procurement folder and stays on the page. What does the screen show?",
+      "answer": "Within seconds the red line goes away, a green line says the file has now come through, and it is chosen in the list",
+      "required": [
+        "goes away",
+        "chosen in the list"
+      ],
+      "forbidden": [
+        "still there"
+      ]
+    }
+  }
+}
