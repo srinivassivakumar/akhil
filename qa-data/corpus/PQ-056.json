@@ -1,0 +1,38 @@
+{
+  "id": "PQ-056",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Full check (30 December)",
+  "category": "UI",
+  "symptom": "After a picked file was refused, the screen automatically 'used' an older paper of the same name already in Procurement, so the refusal looked like the outside file had been accepted",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: desktop app 2.1 + screens (commit a1cc4090): a refused file is picked up automatically only if it is filed after the refusal",
+  "bad": {
+    "golden": {
+      "question": "A tester picks a file outside Procurement whose name matches a paper filed yesterday. What does the screen show?",
+      "answer": "The file is shown as the reply file, as if accepted",
+      "required": [
+        "not in your Procurement folder"
+      ],
+      "forbidden": [
+        "as if accepted"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A tester picks a file outside Procurement whose name matches a paper filed yesterday. What does the screen show?",
+      "answer": "A red message: the file is not in your Procurement folder, so it cannot be uploaded; it is used only once it is copied in afterwards",
+      "required": [
+        "not in your Procurement folder"
+      ],
+      "forbidden": [
+        "as if accepted"
+      ]
+    }
+  }
+}

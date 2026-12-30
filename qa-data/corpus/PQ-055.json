@@ -1,0 +1,38 @@
+{
+  "id": "PQ-055",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Tester (photos of 30 December)",
+  "category": "UI",
+  "symptom": "Files copied into ProqureIQ Files\\Procurement were moved into Vendors\\<vendor> on the PC (and the local edition deleted them from Procurement); the owner wants the person's files left where they put them",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: desktop app 2.1 + screens (commit a1cc4090): the move code is deleted, no Vendors folder is made, papers are only grouped by seller in Vendor documents; sort_local_folder no longer deletes",
+  "bad": {
+    "golden": {
+      "question": "A tester copies three vendor papers into ProqureIQ Files\\Procurement and waits. Where are the files?",
+      "answer": "They move into ProqureIQ Files\\Vendors, one folder per seller",
+      "required": [
+        "stay in Procurement"
+      ],
+      "forbidden": [
+        "move into"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A tester copies three vendor papers into ProqureIQ Files\\Procurement and waits. Where are the files?",
+      "answer": "They stay in Procurement where the tester put them; Vendor documents lists each under its seller; no Vendors folder is made",
+      "required": [
+        "stay in Procurement"
+      ],
+      "forbidden": [
+        "move into"
+      ]
+    }
+  }
+}

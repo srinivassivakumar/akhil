@@ -1,0 +1,38 @@
+{
+  "id": "PQ-054",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Tester (photos of 30 December)",
+  "category": "UI",
+  "symptom": "Vendor replies: after an upload the file's words were poured into the paste box, so upload and paste were mixed; the owner wants one or the other",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: desktop app 2.1 + screens (commit a1cc4090): an uploaded file shows as 'Reply file' with 'Remove the file' and the paste box is switched off; typing in the box switches the upload off",
+  "bad": {
+    "golden": {
+      "question": "A tester uploads a reply file in Vendor replies. What does the paste box show?",
+      "answer": "The file's words appear in the paste box for checking",
+      "required": [
+        "Remove the file"
+      ],
+      "forbidden": [
+        "words appear in the paste box"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A tester uploads a reply file in Vendor replies. What does the paste box show?",
+      "answer": "There is no paste box while a file is chosen: the page shows Reply file: the name, and says to press Remove the file to paste instead",
+      "required": [
+        "Remove the file"
+      ],
+      "forbidden": [
+        "words appear in the paste box"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "PQ-053",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Tester (photos of 30 December)",
+  "category": "UI",
+  "symptom": "Vendor replies: a reply picked with Choose a file from Downloads\\ProqureIQ_Test_Files was accepted, because the browser picker cannot tell where a file is and the content matched a copy already filed in Procurement",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: desktop app 2.1 + screens (commit a1cc4090): the app's own picker opens in Procurement and accepts only a file whose real path is inside Procurement",
+  "bad": {
+    "golden": {
+      "question": "A tester picks reply_1_Sharma_Bearings.docx in Downloads\\ProqureIQ_Test_Files, while the same file is also in Procurement. What happens?",
+      "answer": "It is accepted and shown as the reply file",
+      "required": [
+        "is not in your Procurement folder"
+      ],
+      "forbidden": [
+        "is accepted"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A tester picks reply_1_Sharma_Bearings.docx in Downloads\\ProqureIQ_Test_Files, while the same file is also in Procurement. What happens?",
+      "answer": "It is refused: reply_1_Sharma_Bearings.docx is not in your Procurement folder, so it cannot be uploaded; only files really inside ProqureIQ Files\\Procurement count",
+      "required": [
+        "is not in your Procurement folder"
+      ],
+      "forbidden": [
+        "is accepted"
+      ]
+    }
+  }
+}
