@@ -1,0 +1,40 @@
+{
+  "id": "PQ-051",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Full check (30 December)",
+  "category": "UI",
+  "symptom": "Audit screen the morning after a review: 'Bedrock review stopped. The files or review settings changed since this review.' although nothing changed; the review fingerprint holds today's date",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: stale_reason new_day|files; the bar says 'A new day: the review needs doing again ... Nothing in your files changed' with 'Review again for today' (commit c7fef4a)",
+  "bad": {
+    "golden": {
+      "question": "A set was reviewed yesterday and nothing changed since. What does the review bar say this morning?",
+      "answer": "Bedrock review stopped. The files or review settings changed since this review.",
+      "required": [
+        "A new day",
+        "Nothing in your files changed"
+      ],
+      "forbidden": [
+        "files or review settings changed"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A set was reviewed yesterday and nothing changed since. What does the review bar say this morning?",
+      "answer": "A new day: the review needs doing again. Some answers depend on today's date. Nothing in your files changed. Review again for today.",
+      "required": [
+        "A new day",
+        "Nothing in your files changed"
+      ],
+      "forbidden": [
+        "files or review settings changed"
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "PQ-050",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Owner (screens of 29-30 December)",
+  "category": "UI",
+  "symptom": "Vendor replies: the file picker could browse and pick from Downloads and the top of ProqureIQ Files; then a folder listing replaced the upload. The owner wanted two ways only: upload a file (only from ProqureIQ Files\\Procurement or Vendors) or paste the words, and copy-not-cut wording",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: '1. Upload the reply file' (SHA-256 must match a paper in Procurement/Vendors; Desktop, Inbox, Exports, top folder refused) + '2. Or paste the reply's words'; copy-not-cut on all folder screens (commit c7fef4a)",
+  "bad": {
+    "golden": {
+      "question": "A tester picks a reply file from Downloads (or from ProqureIQ Files\\Exports) with Choose a file. What happens?",
+      "answer": "The file is accepted and its words go in the box",
+      "required": [
+        "not in your Procurement folder",
+        "copy"
+      ],
+      "forbidden": [
+        "is accepted"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "A tester picks a reply file from Downloads (or from ProqureIQ Files\\Exports) with Choose a file. What happens?",
+      "answer": "It is refused: the screen says it is not in your Procurement folder, so it cannot be uploaded, and to copy it there first (Ctrl+C, Ctrl+V; do not cut or drag); pasting the words in the box is the other way",
+      "required": [
+        "not in your Procurement folder",
+        "copy"
+      ],
+      "forbidden": [
+        "is accepted"
+      ]
+    }
+  }
+}

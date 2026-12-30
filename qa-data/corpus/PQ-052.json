@@ -1,0 +1,38 @@
+{
+  "id": "PQ-052",
+  "date": "2026-12-30",
+  "product": "ProcureIQ",
+  "reporter": "Full check (30 December)",
+  "category": "UI",
+  "symptom": "Pressing the review button again while Bedrock was reviewing showed 'Bedrock review stopped. Bedrock is already reviewing this set.' although the review was running",
+  "expect": [
+    "GOLDEN_MISSING",
+    "GOLDEN_FORBIDDEN"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing-room-20261230: on 'already reviewing' the screen loads the running review and shows its progress (commit c7fef4a)",
+  "bad": {
+    "golden": {
+      "question": "Bedrock is reviewing a set and the tester presses the review button again. What does the screen show?",
+      "answer": "Bedrock review stopped. Bedrock is already reviewing this set.",
+      "required": [
+        "progress"
+      ],
+      "forbidden": [
+        "review stopped"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "Bedrock is reviewing a set and the tester presses the review button again. What does the screen show?",
+      "answer": "The running review and its progress (for example 40 of 123 reviewed); nothing says it stopped",
+      "required": [
+        "progress"
+      ],
+      "forbidden": [
+        "review stopped"
+      ]
+    }
+  }
+}
