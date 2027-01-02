@@ -1,0 +1,31 @@
+{
+  "id": "GB-036",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent in the empty-room human journey (2026-12-17)",
+  "category": "AI grounding",
+  "symptom": "'How many employees are there in the company?' and two other wordings are refused after the direct-answer shortcut was removed (a stray [1] citation replaced the answer; other wordings had no fact)",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-in-testing",
+  "bad": {
+    "golden": {
+      "question": "What is the total number of active employees?",
+      "answer": "I couldn't find anything relevant in the organisation data and documents you have access to.",
+      "required": [
+        "4"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What is the total number of active employees?",
+      "answer": "There are 4 active employees.",
+      "required": [
+        "4"
+      ]
+    }
+  }
+}

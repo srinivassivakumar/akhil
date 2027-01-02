@@ -1,0 +1,31 @@
+{
+  "id": "GB-040",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found in the 2026-12-17 clean-room journey and release work",
+  "category": "AI grounding",
+  "symptom": "The head-count answer did not follow the data (6 people after a deactivation, the answer still said 6)",
+  "expect": [
+    "COUNT_STALE"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-in-testing",
+  "bad": {
+    "data_changes": [
+      {
+        "what": "active employees after one was deactivated",
+        "real": 5,
+        "answer": 6
+      }
+    ]
+  },
+  "good": {
+    "data_changes": [
+      {
+        "what": "active employees after one was deactivated",
+        "real": 5,
+        "answer": 5
+      }
+    ]
+  }
+}

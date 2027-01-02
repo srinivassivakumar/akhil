@@ -1,0 +1,25 @@
+{
+  "id": "GB-033",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent in the empty-room human journey (2026-12-17)",
+  "category": "Text",
+  "symptom": "The approval email for a real self-serve company says 'demo sign-up'",
+  "expect": [
+    "TEXT_REMOVED_FEATURE"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-in-testing",
+  "bad": {
+    "forbidden_text": [
+      "demo"
+    ],
+    "text": "Your licences are already active (demo sign-up), so you can add people straight away."
+  },
+  "good": {
+    "forbidden_text": [
+      "demo"
+    ],
+    "text": "Your licences are already active, so you can add people straight away."
+  }
+}

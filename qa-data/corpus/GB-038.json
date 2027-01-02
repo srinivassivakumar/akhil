@@ -1,0 +1,30 @@
+{
+  "id": "GB-038",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found in the 2026-12-17 clean-room journey and release work",
+  "category": "Test hygiene",
+  "symptom": "The release gate printed no FAIL for a crashed step and still ended as 'do not promote'; it also needed a demo employee called Karan",
+  "expect": [
+    "SILENT_FAILURE_IN_TEST",
+    "DEMO_IDENTIFIER_IN_TEST"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-in-testing",
+  "bad": {
+    "scripts": [
+      {
+        "name": "limits.mjs",
+        "text": "for (const p of PHASES) { try { await run[p](); } catch (e) { console.log('PHASE FAILED', p, e.message); } }\nconst karan = people.find((p) => /Karan/.test(p.name));"
+      }
+    ]
+  },
+  "good": {
+    "scripts": [
+      {
+        "name": "limits.mjs",
+        "text": "for (const p of PHASES) { try { await run[p](); } catch (e) { console.log('PHASE FAILED', p, e.message); process.exitCode = 1; } }\nconst other = people.find((p) => !p.isMe);"
+      }
+    ]
+  }
+}

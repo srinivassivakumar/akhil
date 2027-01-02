@@ -1,0 +1,31 @@
+{
+  "id": "GB-031",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Real-app tester (Demo vs Real report, 2026-12-17)",
+  "category": "Missing feedback",
+  "symptom": "Assign task: the Assign button stays greyed out and the screen does not say that a person and a due date are missing",
+  "expect": [
+    "DISABLED_NO_REASON"
+  ],
+  "skill": "stack_react",
+  "status": "open-found-by-human",
+  "bad": {
+    "buttons": [
+      {
+        "name": "Assign",
+        "disabled": true,
+        "reason_shown": false
+      }
+    ]
+  },
+  "good": {
+    "buttons": [
+      {
+        "name": "Assign",
+        "disabled": true,
+        "reason_shown": true
+      }
+    ]
+  }
+}

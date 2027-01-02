@@ -1,0 +1,31 @@
+{
+  "id": "GB-034",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent in the empty-room human journey (2026-12-17)",
+  "category": "Missing feedback",
+  "symptom": "Add employee: the code field shows a fixed 'EMP004' as if it were the value; the first employee of a new company needs EMP001 and an empty field gives a harsh error",
+  "expect": [
+    "PLACEHOLDER_WRONG"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing",
+  "bad": {
+    "fields": [
+      {
+        "name": "Employee Code",
+        "placeholder": "EMP004",
+        "expected_placeholder": "EMP001"
+      }
+    ]
+  },
+  "good": {
+    "fields": [
+      {
+        "name": "Employee Code",
+        "placeholder": "EMP001",
+        "expected_placeholder": "EMP001"
+      }
+    ]
+  }
+}

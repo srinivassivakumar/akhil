@@ -226,6 +226,13 @@ if (wants('F12') && ROLE === 'ceo') {
   } catch (e) { console.log('SKIPPED F12 -', String(e.message).split(String.fromCharCode(10))[0].slice(0, 120)); await closeAll(); }
 }
 
+// F16: the Connections page loads and shows nothing about WhatsApp (removed 2026-12-16).
+if (wants('F16')) {
+  if (await link('Connections').isVisible().catch(() => false)) {
+    await link('Connections').click(); await has(/Import from a link/);
+    await save('F16', 'Connections', { forbidden_text: ['WhatsApp'] });
+  } else await skip('F16', 'no Connections page for this role');
+}
 // F15: an answer with no evidence must say so and invent no figure (HR).
 if (wants('F15') && ROLE === 'hr') {
   try {

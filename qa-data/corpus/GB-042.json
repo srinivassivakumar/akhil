@@ -1,0 +1,29 @@
+{
+  "id": "GB-042",
+  "date": "2026-12-18",
+  "product": "GenBi",
+  "reporter": "Tester bug reports, Connections and AI Assistant (2026-12-18)",
+  "category": "Feature gap",
+  "symptom": "Email documents card only offers a web address for Power Automate or JSON tools; a user with Gmail cannot use it without outside tools",
+  "expect": [
+    "NEEDS_OUTSIDE_TOOL"
+  ],
+  "skill": "stack_react",
+  "status": "fixed-in-testing",
+  "bad": {
+    "screens": [
+      {
+        "name": "Connections: Email documents to GenBi",
+        "text": "Use it with a Microsoft Power Automate flow, a mail-forwarding service, or any tool that can post JSON."
+      }
+    ]
+  },
+  "good": {
+    "screens": [
+      {
+        "name": "Connections: Documents that arrive by email",
+        "text": "Download the attachment, drop it in your My Files folder and press Sync Now, or paste a share link."
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "GB-030",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Real-app tester (Demo vs Real report, 2026-12-17)",
+  "category": "Feature gap",
+  "symptom": "Look for promises shows 'No promises waiting' although the uploaded file holds 7 dated commitments",
+  "expect": [
+    "PROMISES_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "open-found-by-human",
+  "bad": {
+    "promise_scan": {
+      "pressed": true,
+      "file": "GenBi_Promises_Test_File.txt",
+      "expected_min": 7,
+      "suggested": 0,
+      "already_tasks_from_file": 0
+    }
+  },
+  "good": {
+    "promise_scan": {
+      "pressed": true,
+      "file": "GenBi_Promises_Test_File.txt",
+      "expected_min": 7,
+      "suggested": 7,
+      "already_tasks_from_file": 0
+    }
+  }
+}

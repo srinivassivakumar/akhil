@@ -41,6 +41,9 @@ def check(snapshot: dict) -> list[Finding]:
         if match.group() not in allowed and match.group() not in seen_codes:
             seen_codes.add(match.group())
             found.append(Finding("TEXT_INTERNAL_CODE", f"'{match.group()}' is an internal code a user should not need to read", severity="warn", where=match.group()))
+    for word in snapshot.get("forbidden_text", []):
+        if word.lower() in text.lower():
+            found.append(Finding("TEXT_REMOVED_FEATURE", f"'{word}' is showing on the screen but that feature was removed", where=word))
     for match in PROMPT_LEAK.finditer(text):
         found.append(Finding("TEXT_PROMPT_LEAK", f"'{match.group()}' suggests internal instructions are showing", where=match.group()))
     return found

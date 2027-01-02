@@ -1,0 +1,33 @@
+{
+  "id": "GB-028",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Real-app tester (Demo vs Real report, 2026-12-17)",
+  "category": "AI grounding",
+  "symptom": "A question with a role word (CEO) is answered from employee data, not from Sales_Playbook.txt",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "open-found-by-human",
+  "bad": {
+    "golden": {
+      "question": "What discount requires CEO approval?",
+      "answer": "Ceo: EMP001 - Dia (Ceo).",
+      "required": [
+        "10 percent",
+        "CEO"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What discount requires CEO approval?",
+      "answer": "Anything above 10 percent needs the CEO's approval.",
+      "required": [
+        "10 percent",
+        "CEO"
+      ]
+    }
+  }
+}

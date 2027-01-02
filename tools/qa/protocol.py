@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FENCE = re.compile(r"```json\s*(.*?)```", re.DOTALL | re.IGNORECASE)
-SKILL_FILES = ("stack_react", "stack_node_api", "stack_data", "stack_ops")
+SKILL_FILES = ("stack_react", "stack_node_api", "stack_data", "stack_ops", "lessons_learned")
 HUMAN_SKILLS = """\
 - cold_start: new user on a clean machine, no help, no prior state.
 - control_sweep: click every control including dangerous ones; destructive ones must ask first and be recoverable by a non-owner.
@@ -36,7 +36,7 @@ def skills_text() -> str:
     return "\n\n".join(parts)
 
 
-def known_bugs(bugs: list[dict], limit: int = 40) -> str:
+def known_bugs(bugs: list[dict], limit: int = 120) -> str:
     return "\n".join(f"- {bug['id']} ({bug['category']}): {bug['symptom']}" for bug in bugs[:limit])
 
 
@@ -82,6 +82,7 @@ def fixer_prompt(finding: dict, layer_skill: str, notes: list[str]) -> str:
         "FINDING:\n" + json.dumps(finding, indent=1),
         "STACK SKILL FOR THIS LAYER:\n" + read_text(f"skills/{layer_skill}.md"),
         read_text("skills/stack_map.md"),
+        "LESSONS FROM REAL PROBLEMS (keep the identity of the product unchanged, make one small change, add a regression test):\n" + read_text("skills/lessons_learned.md"),
     ]) + retry
 
 

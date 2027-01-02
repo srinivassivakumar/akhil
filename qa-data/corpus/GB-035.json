@@ -1,0 +1,31 @@
+{
+  "id": "GB-035",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found by the QA agent in the empty-room human journey (2026-12-17)",
+  "category": "Feature gap",
+  "symptom": "A .csv file placed in My Files is silently ignored (no row, no message) although Insights says Excel and CSV files work",
+  "expect": [
+    "FILE_TYPE_IGNORED"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-in-testing",
+  "bad": {
+    "folder_sync": [
+      {
+        "type": "csv",
+        "advertised": true,
+        "uploaded": false
+      }
+    ]
+  },
+  "good": {
+    "folder_sync": [
+      {
+        "type": "csv",
+        "advertised": true,
+        "uploaded": true
+      }
+    ]
+  }
+}

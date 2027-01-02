@@ -1,0 +1,41 @@
+{
+  "id": "GB-039",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found in the 2026-12-17 clean-room journey and release work",
+  "category": "Concurrency",
+  "symptom": "The owner's 'mark all notifications read' returned a 500 only when many identical requests arrived together",
+  "expect": [
+    "PARALLEL_5XX"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-in-testing",
+  "bad": {
+    "parallel": [
+      {
+        "route": "POST /aibi/notifications/read-all",
+        "statuses": [
+          200,
+          200,
+          500,
+          200,
+          500
+        ]
+      }
+    ]
+  },
+  "good": {
+    "parallel": [
+      {
+        "route": "POST /aibi/notifications/read-all",
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    ]
+  }
+}

@@ -160,6 +160,11 @@ def usage_tokens(data: dict[str, Any], agent: str) -> int | None:
     )
 
 
+def in_git_repo(folder: Path) -> bool:
+    """True when folder or one of its parents holds a .git entry."""
+    return any((parent / ".git").exists() for parent in [Path(folder).resolve(), *Path(folder).resolve().parents])
+
+
 def build_command(
     agent: str,
     session: str | None,
@@ -189,6 +194,8 @@ def build_command(
             command += ["--sandbox", sandbox or "workspace-write"]
         for image in images or []:
             command += ["--image", image]
+        if not in_git_repo(cwd):
+            command += ["--skip-git-repo-check"]  # Codex refuses a folder that is not a git repository, e.g. a QA snapshots folder.
         return command + list(extra_args or []) + ["-"]
     command = ["claude", "--print", "--verbose", "--output-format", "stream-json"]
     if mode == "full_access":

@@ -1,0 +1,44 @@
+{
+  "id": "GB-043",
+  "date": "2026-12-18",
+  "product": "GenBi",
+  "reporter": "Tester bug reports, Connections and AI Assistant (2026-12-18)",
+  "category": "AI grounding",
+  "symptom": "Asked for total Actual by Department as a chart, the assistant printed raw spreadsheet rows, no totals and no chart (computed totals were rejected as unverified numbers)",
+  "expect": [
+    "CALC_NOT_DONE",
+    "CHART_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "fixed-in-testing",
+  "bad": {
+    "calculations": [
+      {
+        "question": "What is the total Actual by Department (a chart)?",
+        "answer": "From the documents you can access: Budget_vs_Actual_2026.xlsx (p.1): Actual: 282000 Month: 46235; Department: Marketing; Budget: 250000",
+        "expected": [
+          "12,39,000",
+          "7,98,000"
+        ],
+        "chart_asked": true,
+        "chart": null
+      }
+    ]
+  },
+  "good": {
+    "calculations": [
+      {
+        "question": "What is the total Actual by Department (a chart)?",
+        "answer": "Operations 12,39,000; Sales 7,98,000",
+        "expected": [
+          "12,39,000",
+          "7,98,000"
+        ],
+        "chart_asked": true,
+        "chart": {
+          "kind": "bar"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "GB-037",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found in the 2026-12-17 clean-room journey and release work",
+  "category": "Release / artifact",
+  "symptom": "A rebuilt desktop app came out AIBI-branded (window title, folders) while the deployed app is GenBi-branded",
+  "expect": [
+    "ARTIFACT_DRIFT"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-in-testing",
+  "bad": {
+    "artifact": {
+      "name": "desktop base app",
+      "expected": {
+        "productName": "GenBi",
+        "myFilesPrefix": "GenBi-"
+      },
+      "found": {
+        "productName": "AIBI",
+        "myFilesPrefix": "AIBI-"
+      }
+    }
+  },
+  "good": {
+    "artifact": {
+      "name": "desktop base app",
+      "expected": {
+        "productName": "GenBi",
+        "myFilesPrefix": "GenBi-"
+      },
+      "found": {
+        "productName": "GenBi",
+        "myFilesPrefix": "GenBi-"
+      }
+    }
+  }
+}

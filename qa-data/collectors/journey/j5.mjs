@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire('C:/AgenticFlow/agentic-flow-clone/aisurveleance/product/frontend/package.json')('playwright-core');
+import fs from 'node:fs';
+const D = process.env.JD; const rd = (f) => fs.readFileSync(`${D}/${f}`, 'utf8').trim();
+const b = await chromium.connectOverCDP('http://127.0.0.1:9224', { timeout: 120000 });
+const page = b.contexts()[0].pages()[0]; page.setDefaultTimeout(90000);
+const t0 = Date.now();
+await page.fill('input[name=companyId]', rd('admin1_company.txt')); await page.waitForTimeout(300);
+await page.fill('input[name=password]', rd('admin1_pw.txt')); await page.waitForTimeout(300);
+await page.getByRole('button', { name: 'Sign in' }).click();
+await page.waitForTimeout(12000);
+console.log('signed in after', Date.now() - t0, 'ms', page.url());
+console.log((await page.innerText('body')).slice(0, 900));
+console.log(await page.evaluate(() => [...document.querySelectorAll('a,button')].map(e => `${e.tagName}:${(e.innerText||'').trim().slice(0,30)}:${e.getAttribute('href')||''}`).filter(x=>x.length>6).slice(0,40).join('\n')));
+await page.screenshot({ path: 'shots_journey/05_admin_home.png' });
+await b.close();

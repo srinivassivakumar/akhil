@@ -56,6 +56,18 @@ def check(snapshot: dict) -> list[Finding]:
     if expected is not None and shown is not None:
         for missing in sorted(set(expected) - set(shown)):
             found.append(Finding("POPUP_MISSING", f"the {missing}-hour pop-up never appeared", where=f"{missing}h"))
+    for button in snapshot.get("buttons", []):
+        if button.get("disabled") and not button.get("reason_shown"):
+            found.append(Finding("DISABLED_NO_REASON", f"'{button.get('name', '?')}' is greyed out and nothing says what is missing", where=str(button.get("name", ""))))
+    scan = snapshot.get("promise_scan")
+    if scan and scan.get("pressed") and scan.get("expected_min", 0) > scan.get("suggested", 0) + scan.get("already_tasks_from_file", 0):
+        found.append(Finding("PROMISES_MISSING", f"the file holds at least {scan['expected_min']} dated commitments but only {scan.get('suggested', 0)} were suggested", where=str(scan.get("file", ""))))
+    for field in snapshot.get("fields", []):
+        if field.get("expected_placeholder") and field.get("placeholder") != field["expected_placeholder"]:
+            found.append(Finding("PLACEHOLDER_WRONG", f"'{field.get('name', '?')}' suggests '{field.get('placeholder')}' but the right value is '{field['expected_placeholder']}'", where=str(field.get("name", ""))))
+    for sync in snapshot.get("folder_sync", []):
+        if sync.get("advertised") and not sync.get("uploaded"):
+            found.append(Finding("FILE_TYPE_IGNORED", f"a .{sync.get('type')} file in the folder was silently ignored although the product says it is supported", where=str(sync.get("type", ""))))
     for process in snapshot.get("processes", []):
         if not process.get("alive_after_other_app_opens", True) and not process.get("intended"):
             found.append(Finding("PROCESS_CLOSED", f"'{process.get('name')}' closed when another app opened", where=str(process.get("name", ""))))

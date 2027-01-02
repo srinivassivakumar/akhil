@@ -72,6 +72,17 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(plan_claude[plan_claude.index("--tools") + 1], "Read,Glob,Grep")
         self.assertNotIn("session", plan_claude)
 
+    def test_codex_skips_the_git_check_only_outside_a_repository(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as plain:
+            outside = ai_router.build_command("codex", None, cwd=Path(plain), sandbox="read-only")
+        inside = ai_router.build_command("codex", None, cwd=ai_router.ROOT, sandbox="read-only")
+        self.assertIn("--skip-git-repo-check", outside)
+        self.assertNotIn("--skip-git-repo-check", inside)
+        self.assertEqual(outside[-1], "-")
+
     def test_reads_codex_json_events_without_a_live_request(self):
         class FakeProcess:
             stdin = StringIO()

@@ -24,7 +24,7 @@ except ImportError:  # Direct execution as tools/akhil.py.
 
 
 AGENTS = ai_router.AGENTS
-STATE_DIR = Path.home() / ".akhil"
+STATE_DIR = Path(os.environ.get("AKHIL_STATE_DIR") or Path.home() / ".akhil")
 STATE_FILE = STATE_DIR / "state.json"
 WINDOW = timedelta(hours=5)
 COOLDOWN = timedelta(hours=1)
@@ -521,11 +521,17 @@ if __name__ == "__main__":
             except ImportError:
                 from qa import cli as qa_cli
             raise SystemExit(qa_cli.main(sys.argv[2:]))
+        if len(sys.argv) >= 2 and sys.argv[1].lower() == "review":
+            try:
+                from . import review as review_module
+            except ImportError:
+                import review as review_module
+            raise SystemExit(review_module.main(sys.argv[2:]))
         if len(sys.argv) == 2 and sys.argv[1].lower() == "terminal":
             with single_instance():
                 raise SystemExit(main())
         if len(sys.argv) > 1:
-            print("Usage: akhil [terminal | morning | qa PRODUCT --recall]", file=sys.stderr)
+            print("Usage: akhil [terminal | morning | qa PRODUCT --recall | review \"goal\" [--repo DIR] [--test CMD] [--check CMD]]", file=sys.stderr)
             raise SystemExit(2)
         with single_instance():
             try:

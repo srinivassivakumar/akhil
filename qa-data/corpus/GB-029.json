@@ -1,0 +1,31 @@
+{
+  "id": "GB-029",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Real-app tester (Demo vs Real report, 2026-12-17)",
+  "category": "AI grounding",
+  "symptom": "A question with a department word (Sales) answers with a headcount instead of the quarterly target in the file",
+  "expect": [
+    "GOLDEN_MISSING"
+  ],
+  "skill": "stack_node_api",
+  "status": "open-found-by-human",
+  "bad": {
+    "golden": {
+      "question": "What is the quarterly target for the Sales team (INR 60,00,000)?",
+      "answer": "Sales department has 1 employee(s): EMP003 - AR (Sales Manager).",
+      "required": [
+        "60,00,000"
+      ]
+    }
+  },
+  "good": {
+    "golden": {
+      "question": "What is the quarterly target for the Sales team (INR 60,00,000)?",
+      "answer": "The quarterly target is INR 60,00,000.",
+      "required": [
+        "60,00,000"
+      ]
+    }
+  }
+}

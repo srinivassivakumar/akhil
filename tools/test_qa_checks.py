@@ -2,10 +2,10 @@ import unittest
 
 try:
     from qa.checks import run_all
-    from qa.checks import click_effect, controls, invariants, layout, plausibility, text_lint
+    from qa.checks import click_effect, controls, cross_layer, invariants, layout, plausibility, text_lint
 except ImportError:  # Imported as tools.test_qa_checks.
     from .qa.checks import run_all
-    from .qa.checks import click_effect, controls, invariants, layout, plausibility, text_lint
+    from .qa.checks import click_effect, controls, cross_layer, invariants, layout, plausibility, text_lint
 
 
 def codes(findings):
@@ -26,6 +26,17 @@ class TextLintTests(unittest.TestCase):
         self.assertIn("TEXT_PLACEHOLDER", codes(text_lint.check({"text": "Total: undefined"})))
         self.assertIn("TEXT_PLACEHOLDER", codes(text_lint.check({"text": "Hello [object Object]"})))
         self.assertEqual(set(), codes(text_lint.check({"text": "Nullable columns are allowed"})))
+
+
+class RemovedFeatureTests(unittest.TestCase):
+    def test_removed_feature_name_is_flagged_case_insensitively(self):
+        snap = {"text": "Ask GenBi from WhatsApp or Microsoft Teams", "forbidden_text": ["WhatsApp"]}
+        self.assertIn("TEXT_REMOVED_FEATURE", codes(text_lint.check(snap)))
+        self.assertIn("TEXT_REMOVED_FEATURE", codes(text_lint.check({**snap, "text": "link whatsapp"})))
+
+    def test_clean_screen_and_missing_list_are_quiet(self):
+        self.assertNotIn("TEXT_REMOVED_FEATURE", codes(text_lint.check({"text": "Ask GenBi from Microsoft Teams", "forbidden_text": ["WhatsApp"]})))
+        self.assertNotIn("TEXT_REMOVED_FEATURE", codes(text_lint.check({"text": "WhatsApp"})))
 
 
 class PlausibilityTests(unittest.TestCase):
@@ -195,3 +206,71 @@ class NestingIsNotOverlapTests(unittest.TestCase):
         first = {"name": "title", "x": 0, "y": 0, "w": 300, "h": 40, "kind": "text"}
         second = {"name": "welcome", "x": 200, "y": 10, "w": 300, "h": 40, "kind": "text"}
         self.assertIn("OVERLAP", codes(layout.check({"elements": [first, second]})))
+
+
+class RealAppReportTests(unittest.TestCase):
+    def test_a_greyed_button_with_no_reason_is_found(self):
+        self.assertIn("DISABLED_NO_REASON", codes(controls.check({"buttons": [{"name": "Assign", "disabled": True}]})))
+        self.assertEqual(set(), codes(controls.check({"buttons": [{"name": "Assign", "disabled": True, "reason_shown": True}]})))
+
+    def test_a_promise_scan_that_finds_nothing_is_found(self):
+        bad = {"promise_scan": {"pressed": True, "file": "p.txt", "expected_min": 7, "suggested": 0}}
+        self.assertIn("PROMISES_MISSING", codes(controls.check(bad)))
+        bad["promise_scan"]["suggested"] = 7
+        self.assertEqual(set(), codes(controls.check(bad)))
+
+
+class JourneyFindingTests(unittest.TestCase):
+    def test_a_wrong_placeholder_is_found(self):
+        bad = {"fields": [{"name": "Employee Code", "placeholder": "EMP004", "expected_placeholder": "EMP001"}]}
+        self.assertIn("PLACEHOLDER_WRONG", codes(controls.check(bad)))
+        bad["fields"][0]["placeholder"] = "EMP001"
+        self.assertEqual(set(), codes(controls.check(bad)))
+
+    def test_an_ignored_file_type_is_found(self):
+        self.assertIn("FILE_TYPE_IGNORED", codes(controls.check({"folder_sync": [{"type": "csv", "advertised": True, "uploaded": False}]})))
+        self.assertEqual(set(), codes(controls.check({"folder_sync": [{"type": "csv", "advertised": True, "uploaded": True}]})))
+
+
+class LessonsChecksTests(unittest.TestCase):
+    def test_a_layer_the_app_never_sends_is_found(self):
+        bad = {"layers": [{"what": "file types", "server": ["csv", "pdf"], "client": ["pdf"]}]}
+        self.assertIn("LAYER_MISMATCH", codes(cross_layer.check(bad)))
+        bad["layers"][0]["client"] = ["pdf", "csv"]
+        self.assertEqual(set(), codes(cross_layer.check(bad)))
+
+    def test_a_build_that_drifts_from_the_deployed_app_is_found(self):
+        snap = {"artifact": {"name": "app", "expected": {"title": "GenBi"}, "found": {"title": "AIBI"}}}
+        self.assertIn("ARTIFACT_DRIFT", codes(cross_layer.check(snap)))
+        snap["artifact"]["found"]["title"] = "GenBi"
+        self.assertEqual(set(), codes(cross_layer.check(snap)))
+
+    def test_a_500_under_parallel_requests_is_found(self):
+        self.assertIn("PARALLEL_5XX", codes(cross_layer.check({"parallel": [{"route": "POST /x", "statuses": [200, 500]}]})))
+        self.assertEqual(set(), codes(cross_layer.check({"parallel": [{"route": "POST /x", "statuses": [200, 429]}]})))
+
+    def test_a_count_that_does_not_follow_the_data_is_found(self):
+        self.assertIn("COUNT_STALE", codes(cross_layer.check({"data_changes": [{"what": "people", "real": 5, "answer": 6}]})))
+        self.assertEqual(set(), codes(cross_layer.check({"data_changes": [{"what": "people", "real": 0, "answer": "0"}]})))
+
+    def test_test_scripts_that_hide_failures_or_need_demo_data_are_found(self):
+        silent = {"scripts": [{"name": "a.mjs", "text": "try { run(); } catch (e) { console.log('failed', e.message); }"}]}
+        self.assertIn("SILENT_FAILURE_IN_TEST", codes(cross_layer.check(silent)))
+        demo = {"scripts": [{"name": "b.mjs", "text": "people.find((p) => /Karan/.test(p.name))"}]}
+        self.assertIn("DEMO_IDENTIFIER_IN_TEST", codes(cross_layer.check(demo)))
+        clean = {"scripts": [{"name": "c.mjs", "text": "try { run(); } catch (e) { console.log(e); process.exitCode = 1; throw e; }"}]}
+        self.assertEqual(set(), codes(cross_layer.check(clean)))
+
+
+class StaticChecksTests(unittest.TestCase):
+    def test_the_server_and_desktop_lists_are_read_and_compared(self):
+        import tempfile
+        from pathlib import Path
+        from qa import static_checks
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); (root / "backend/src/documents").mkdir(parents=True); (root / "desktop").mkdir()
+            (root / "backend/src/documents/extract.ts").write_text("export const ALLOWED_EXTENSIONS = ['pdf', 'csv', 'txt'] as const;", encoding="utf-8")
+            (root / "desktop/main.js").write_text("const ALLOWED_EXT = new Set(['.pdf', '.txt']);", encoding="utf-8")
+            self.assertIn("LAYER_MISMATCH", codes(cross_layer.check(static_checks.genbi_snapshot(root))))
+            (root / "desktop/main.js").write_text("const ALLOWED_EXT = new Set(['.pdf', '.csv', '.txt']);", encoding="utf-8")
+            self.assertEqual(set(), codes(cross_layer.check(static_checks.genbi_snapshot(root))))

@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire('C:/AgenticFlow/agentic-flow-clone/aisurveleance/product/frontend/package.json')('playwright-core');
+const b = await chromium.connectOverCDP('http://127.0.0.1:9224', { timeout: 120000 });
+const page = b.contexts()[0].pages()[0]; page.setDefaultTimeout(90000);
+const t0 = Date.now();
+await page.waitForSelector('input[type=password]', { timeout: 90000 });
+console.log('login screen after', Date.now() - t0, 'ms');
+console.log(await page.evaluate(() => [...document.querySelectorAll('input')].map(e => `${e.type}:${e.name}`).join(' ')));
+await page.locator('input[type=email], input[name=email]').first().fill(process.env.EMAIL);
+await page.locator('input[type=password]').first().fill('Meridian#2026x');
+await page.getByRole('button', { name: 'Sign in' }).click();
+await page.waitForTimeout(10000);
+console.log(page.url());
+console.log((await page.innerText('body')).slice(0, 1200));
+await page.screenshot({ path: `shots_journey/12_${process.env.TAG}_home.png` });
+await b.close();

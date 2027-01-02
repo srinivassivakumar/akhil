@@ -1,0 +1,58 @@
+{
+  "id": "GB-041",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Found in the 2026-12-17 clean-room journey and release work",
+  "category": "Feature gap",
+  "symptom": "The server accepts CSV but the desktop app's own allowed list leaves it out, so CSV files were silently ignored",
+  "expect": [
+    "LAYER_MISMATCH"
+  ],
+  "skill": "stack_ops",
+  "status": "fixed-in-testing",
+  "bad": {
+    "layers": [
+      {
+        "what": "file types picked up from My Files",
+        "server": [
+          "pdf",
+          "docx",
+          "xlsx",
+          "csv",
+          "txt",
+          "md"
+        ],
+        "client": [
+          "pdf",
+          "docx",
+          "xlsx",
+          "txt",
+          "md"
+        ]
+      }
+    ]
+  },
+  "good": {
+    "layers": [
+      {
+        "what": "file types picked up from My Files",
+        "server": [
+          "pdf",
+          "docx",
+          "xlsx",
+          "csv",
+          "txt",
+          "md"
+        ],
+        "client": [
+          "pdf",
+          "docx",
+          "xlsx",
+          "csv",
+          "txt",
+          "md"
+        ]
+      }
+    ]
+  }
+}

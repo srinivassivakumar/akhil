@@ -16,9 +16,10 @@ except ImportError:  # The chat still works when Pillow is unavailable.
     Image = ImageDraw = ImageEnhance = ImageOps = ImageTk = None
 
 try:
-    from . import akhil
+    from . import akhil, privacy
 except ImportError:
     import akhil
+    import privacy
 
 
 BG = "#0b1220"
@@ -133,6 +134,7 @@ class AkhilWindow:
         self.state = akhil.load_state()
         self.project = Path.cwd().resolve()
         akhil.remember_project(self.state, self.project)
+        self.hide_names = privacy.env_wants_hiding() or bool(self.state.get("hide_names"))
         self.attachments: list[Path] = []
         self.results: queue.Queue[tuple[bool, str]] = queue.Queue()
         self.busy = False
@@ -178,6 +180,10 @@ class AkhilWindow:
         sidebar_footer = tk.Label(self.sidebar, text="One project at a time", bg=SIDEBAR, fg=MUTED,
                                   font=("Segoe UI", 9), anchor="w")
         sidebar_footer.pack(side="bottom", fill="x", padx=18, pady=20)
+        self.hide_button = tk.Button(self.sidebar, command=self.toggle_hide_names, bg=SIDEBAR, fg=MUTED,
+                                     activebackground=PANEL, activeforeground=TEXT, relief="flat", bd=0,
+                                     padx=12, pady=7, anchor="w", cursor="hand2", font=("Segoe UI", 9))
+        self.hide_button.pack(side="bottom", fill="x", padx=10)
 
         header = tk.Frame(main, bg=BG)
         header.pack(side="top", fill="x", padx=26, pady=19)
@@ -284,6 +290,25 @@ class AkhilWindow:
         self.prompt.focus_set()
         self._poll_job = root.after(100, self.poll_results)
 
+    def known_projects(self) -> list[Path]:
+        paths = {self.project}
+        paths.update(Path(path) for path in self.state.get("projects", {}))
+        paths.update(Path(path) for path, _ in akhil.recent_projects(self.state))
+        return sorted(paths, key=str)
+
+    def shown(self, text: str) -> str:
+        """Text as it may be displayed: with project names and paths masked while hiding is on."""
+        return privacy.scrub(text, self.known_projects()) if self.hide_names else text
+
+    def toggle_hide_names(self) -> None:
+        self.hide_names = not self.hide_names
+        self.state["hide_names"] = self.hide_names
+        akhil.save_state(self.state)
+        self.update_project_label()
+        self.refresh_projects()
+        self.render_transcript()
+        self.refresh_history()
+
     def add_message(self, speaker: str, body: str, files: list[Path] | None = None) -> None:
         self._messages.append((speaker, body.strip(), list(files or [])))
         self.render_transcript(scroll_to_end=True)
@@ -326,7 +351,7 @@ class AkhilWindow:
         card_width = min(670, max(260, int(width * 0.76)))
         y = 32
         if not self._messages:
-            canvas.create_text(36, 48, text=f"Ready for {self.project.name}", anchor="nw",
+            canvas.create_text(36, 48, text="Ready for this project" if self.hide_names else f"Ready for {self.project.name}", anchor="nw",
                                fill=TEXT, font=("Segoe UI", 22, "bold"))
             canvas.create_text(37, 100,
                                text="Ask about this project, its files, or the next change you want to make.",
@@ -336,7 +361,7 @@ class AkhilWindow:
             for speaker, body, files in self._messages:
                 is_user = speaker == "You"
                 x = max(24, width - card_width - 30) if is_user else 30
-                body_text = body + (("\n\nAttached: " + ", ".join(p.name for p in files)) if files else "")
+                body_text = self.shown(body + (("\n\nAttached: " + ", ".join(p.name for p in files)) if files else ""))
                 label = canvas.create_text(x + 20, y + 17, text="YOU" if is_user else "AKHIL",
                                            anchor="nw", fill=BLUE if is_user else ACCENT,
                                            font=("Segoe UI", 9, "bold"))
@@ -377,14 +402,14 @@ class AkhilWindow:
             return
         window = tk.Toplevel(self.root)
         self.history_window = window
-        window.title(f"{self.project.name} chat history")
+        window.title("Chat history" if self.hide_names else f"{self.project.name} chat history")
         window.geometry("860x580")
         window.minsize(620, 380)
         window.configure(bg=BG)
         window.transient(self.root)
         window.protocol("WM_DELETE_WINDOW", window.destroy)
         tk.Label(
-            window, text=f"{self.project.name} history", bg=BG, fg=TEXT,
+            window, text="Project history" if self.hide_names else f"{self.project.name} history", bg=BG, fg=TEXT,
             font=("Segoe UI", 17, "bold"), anchor="w",
         ).pack(fill="x", padx=24, pady=(20, 14))
         content = tk.Frame(window, bg=BG)
@@ -424,7 +449,7 @@ class AkhilWindow:
         self.history_list.delete(0, "end")
         for exchange in self.history_entries:
             when = akhil.format_time(exchange["at"]) if exchange.get("at") else "Earlier chat"
-            summary = exchange.get("user", "").replace("\n", " ")[:40]
+            summary = self.shown(exchange.get("user", "").replace("\n", " "))[:40]
             self.history_list.insert("end", f"{when}  {summary}")
         if self.history_entries:
             self.history_list.selection_set(len(self.history_entries) - 1)
@@ -447,13 +472,19 @@ class AkhilWindow:
         details += f"AKHIL\n{exchange.get('assistant', '')}"
         self.history_detail.configure(state="normal")
         self.history_detail.delete("1.0", "end")
-        self.history_detail.insert("end", details)
+        self.history_detail.insert("end", self.shown(details))
         self.history_detail.configure(state="disabled")
 
     def update_project_label(self) -> None:
-        self.project_name.configure(text=self.project.name)
-        self.project_path.configure(text=str(self.project))
-        self.composer_title.configure(text=f"Ask about {self.project.name}")
+        if self.hide_names:
+            self.project_name.configure(text="Hidden project")
+            self.project_path.configure(text="Name and folder hidden")
+            self.composer_title.configure(text="Ask about this project")
+        else:
+            self.project_name.configure(text=self.project.name)
+            self.project_path.configure(text=str(self.project))
+            self.composer_title.configure(text=f"Ask about {self.project.name}")
+        self.hide_button.configure(text="Project names: hidden" if self.hide_names else "Project names: shown")
 
     def refresh_projects(self) -> None:
         for child in self.sidebar_projects.winfo_children():
@@ -462,11 +493,12 @@ class AkhilWindow:
         projects = akhil.recent_projects(self.state)
         if all(Path(path) != self.project for path, _ in projects):
             projects.insert(0, (str(self.project), {}))
-        for path, _ in projects[:5]:
+        for position, (path, _) in enumerate(projects[:5], 1):
             folder = Path(path)
             active = folder == self.project
+            label = privacy.alias(position) if self.hide_names else (folder.name[:21] + "..." if len(folder.name) > 24 else folder.name)
             button = tk.Button(
-                self.sidebar_projects, text="  " + (folder.name[:21] + "..." if len(folder.name) > 24 else folder.name),
+                self.sidebar_projects, text="  " + label,
                 command=lambda target=folder: self.switch_project(target),
                 bg=PANEL if active else SIDEBAR, fg=ACCENT if active else TEXT,
                 activebackground=PANEL, activeforeground=TEXT,
@@ -492,9 +524,10 @@ class AkhilWindow:
     def open_project_menu(self) -> None:
         menu = tk.Menu(self.root, tearoff=False, bg=PANEL, fg=TEXT, activebackground=INPUT,
                        activeforeground=TEXT)
-        for path, _ in akhil.recent_projects(self.state):
+        for position, (path, _) in enumerate(akhil.recent_projects(self.state), 1):
             project = Path(path)
-            menu.add_command(label=f"{project.name}  —  {project}", command=lambda p=project: self.switch_project(p))
+            label = privacy.alias(position) if self.hide_names else f"{project.name}  —  {project}"
+            menu.add_command(label=label, command=lambda p=project: self.switch_project(p))
         if menu.index("end") is not None:
             menu.add_separator()
         menu.add_command(label="Open another folder…", command=self.choose_project)

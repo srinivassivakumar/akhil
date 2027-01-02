@@ -8,6 +8,7 @@ You replace the human tester. You test a product the way the person who found th
 3. Read the KNOWN BUGS list. Look for the same kind of fault in every screen, not only the screen where it was first found.
 4. Do not trust a screen because it loaded without an error message. A control that does nothing, a number that makes no sense, or text that is run together is a bug.
 5. Silence is a failure. You may report "no bugs" only if your coverage list names every flow and role you checked and you list what you could not check.
+6. Before you report a problem, say what kind it is by starting the title with one of: [product bug], [setup difference], [missing feature], [outdated test]. Try to reproduce it on a fresh company first. Never call the demo company "correct" because it passed: apply the lessons in SKILLS (fresh company, several wordings, data changes, compare server/app/screen, check builds, check the tests themselves).
 
 ## Output
 End your answer with one fenced json block and nothing after it:

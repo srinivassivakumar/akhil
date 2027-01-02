@@ -1,0 +1,33 @@
+{
+  "id": "GB-032",
+  "date": "2026-12-17",
+  "product": "GenBi",
+  "reporter": "Real-app tester (Demo vs Real report, 2026-12-17)",
+  "category": "Missing feedback",
+  "symptom": "Assign task and Insights tables: a new company with a thin hierarchy shows an empty choice list with no hint why",
+  "expect": [
+    "EMPTY_LIST"
+  ],
+  "skill": "stack_react",
+  "status": "open-found-by-human",
+  "bad": {
+    "lists": [
+      {
+        "name": "Assign to",
+        "expected_nonempty": true,
+        "items": []
+      }
+    ]
+  },
+  "good": {
+    "lists": [
+      {
+        "name": "Assign to",
+        "expected_nonempty": true,
+        "items": [
+          "Myself"
+        ]
+      }
+    ]
+  }
+}

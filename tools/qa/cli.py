@@ -36,6 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--verify", metavar="COMMAND", help="command that must pass in the fix branch (for --fix)")
     parser.add_argument("--logs", action="store_true", help="read the VMs' container and system logs (read-only) and run the log checks")
     parser.add_argument("--since", default="24h", help="with --logs: how far back to read (default 24h)")
+    parser.add_argument("--static", metavar="DIR", help="compare the server and the desktop app source (folder holding backend/ and desktop/) with no app running")
     parser.add_argument("--nightly", action="store_true", help="run the nightly checks if quota and the last run allow it")
     parser.add_argument("--force", action="store_true", help="with --nightly: run even when quota is unknown or high")
     return parser
@@ -100,6 +101,13 @@ def main(argv: list[str]) -> int:
                 print(f"{item['severity'].upper():5} {item['label']}: {item['code']} [{item['where'][:90]}] {item['message']}")
             print(f"{len(findings)} finding(s) in the last {args.since}.")
             return 1 if any(item["severity"] == "error" for item in findings) or notes else 0
+        if args.static:
+            from . import static_checks
+            findings = run_all(static_checks.genbi_snapshot(Path(args.static)))
+            for item in findings:
+                print(item.line())
+            print(f"{len(findings)} finding(s).")
+            return 1 if any(item.severity == "error" for item in findings) else 0
         if args.check:
             snapshot = json.loads(Path(args.check).read_text(encoding="utf-8"))
             findings = run_all(snapshot)
